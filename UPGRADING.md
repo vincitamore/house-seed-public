@@ -12,16 +12,18 @@ when you add the seed as a read-only remote.
 git remote add seed <url-of-public-house-seed>
 git fetch seed
 git merge seed/main -m "seed: merge release <date>"
-python3 scripts/claude-code/install-seat.py --check || python3 scripts/claude-code/install-seat.py
+python3 scripts/sync-agents-md.py
 python3 scripts/sync-cursor-orientation-rules.py
 python3 scripts/sync-grok-orientation-rules.py
-python3 scripts/sync-agents-md.py
 qmd update && qmd embed
 ```
+
+Then re-check each seat this machine runs: its installer with `--check`, and without it when that
+exits non-zero (`CLAUDE.md`, "Seats", has each harness's line).
 
 **What a release may touch:** lattice, curated `knowledge/`, `memory/claude-code/`, skills,
 `scripts/`, `instruments/`, forge recipes, harness adapters. **What it must not overwrite:** your
 `tasks/`, `inbox/`, `context/current-state.md`, `context/voice.md`, and your project history.
 
-When template surfaces change (`CLAUDE.md`, the Law template), port by hand — a merge conflict that
+When template surfaces change (`CLAUDE.md`, the Law template), port by hand: a merge conflict that
 keeps your lived state is the right outcome.

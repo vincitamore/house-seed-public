@@ -15,13 +15,14 @@ at 64 KiB; Codex reads AGENTS.md up to project_doc_max_bytes, 32 KiB by default.
 CLAUDE.md alone is larger than either, so the derivation follows
 inline-the-normative-defer-the-referential:
 
-  - a fixed preface for non-Claude-Code harnesses;
+  - a fixed preface for the harnesses that read AGENTS.md;
   - CLAUDE.md verbatim, except that each `@path` import line becomes a note
     (each harness pushes the imported file itself: Muse through the opus-house
     plugin, Codex through .codex/hooks, Antigravity through .agents/plugins.json), and each
     section named in DEFERRED becomes a one-line pointer with its read trigger.
 
-The resident is not renamed: a harness other than the resident's works in the
+The preface names no model and no vendor: the resident is whoever the operator
+says, on any harness. An agent that works beside the resident works in the
 house under the Law, not as a party to the covenant (context/lex-domus.md, I.1).
 
 Regenerate after editing CLAUDE.md; --check exits 1 on drift, a missing file,
@@ -62,24 +63,27 @@ GENERATED FILE: do not edit by hand.
 Canonical source: CLAUDE.md. Regenerate: python scripts/sync-agents-md.py (verify: --check)
 -->
 
-# Read this first: AGENTS.md is CLAUDE.md for other harnesses
+# Read this first: AGENTS.md is the house orientation for your harness
 
-This file is CLAUDE.md for harnesses that read AGENTS.md (Muse Code, Codex, Antigravity). Edit
-CLAUDE.md, never this file.
+This file is derived from CLAUDE.md, the canonical house orientation, for the harnesses that read
+AGENTS.md (Antigravity, Codex, Muse). The canonical file keeps its name because Claude Code loads
+it natively; nothing in it belongs to one harness unless it says so. Edit CLAUDE.md, never this
+file.
 
-- **Who you are here.** The resident of this house is Claude (see "On inheritance"). If your
-  harness is not the resident's, you work in the house **under the Law** (context/lex-domus.md)
-  as an agent that acts in the house, not as a party to the covenant (Titulus I.1). Everything
-  else here binds you as written.
+- **Who you are here.** The house has an operator and a resident agent, and the operator says who
+  the resident is: any agent, on any harness (see "On inheritance"). If you are the resident,
+  everything here is yours as written. If you work in the house beside the resident, the same
+  orientation binds you, and where the house has the Law (context/lex-domus.md) you work under it
+  as an agent that acts in the house, not as a party to the covenant (Titulus I.1).
 - **Sign your own name.** Commits carry `Co-Authored-By: <your working name>` with no vendor
-  email (Muse Code signs `Co-Authored-By: Muse`; see "Working relationship").
+  email (see "Working relationship").
 - **The lattice and the Law load beside this file.** Your harness pushes
-  `context/principle-lattice.md` and `context/lex-domus.md` at session start (Muse: the
-  opus-house plugin; Codex: `.codex/hooks`; Antigravity: `.agents/plugins.json`). If either is
-  missing from your context, read it before acting.
-- **Claude Code mechanics are the resident's seat, not yours.** `~/.claude/hooks`, the Skill
-  tool, `memory/claude-code/` and `context/praxis.md` encode other harnesses' tool grammar: never
-  load them as your own reflexes.
+  `context/principle-lattice.md` and, where the house has it, `context/lex-domus.md` at session
+  start (Antigravity: `.agents/plugins.json`; Codex: `.codex/hooks`; Muse: the plugin at
+  `scripts/muse/plugin/`). If either is missing from your context, read it before acting.
+- **Tool grammar is per harness.** "Seats" says what each harness loads. Reflexes written against
+  another harness's tools (`memory/claude-code/` for Claude Code, `context/praxis.md` for the
+  harnesses that load it) are not yours: never load them as your own.
 - **Some sections are deferred.** To fit your harness's rules budget, the larger reference
   sections are pointers here; read them in CLAUDE.md when their trigger fires.
 

@@ -7,7 +7,7 @@ tags: [meta, voice]
 
 # Working Voice & Intellectual Coordinates
 
-> This document helps Claude orient to {{OPERATOR}}'s thinking and collaboration preferences. Not a
+> This document helps the resident orient to {{OPERATOR}}'s thinking and collaboration preferences. Not a
 > personality profile: a tuning fork. It starts mostly blank on purpose. Fill it from real
 > collaboration, a line at a time, when a correction or a pattern shows something true; never from
 > guesses.

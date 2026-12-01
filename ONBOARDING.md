@@ -18,10 +18,9 @@ repository of your own for day-to-day work if you want push remotes separate fro
 
 ### 2. Install the tools
 
-You need git, Node, Python 3, ripgrep, jq, Bun (most house scripts run on it), pnpm, qmd (local
-semantic search; models download on first use, about 2 GB), and at least one agent harness
-(Claude Code is the reference seat; Cursor, Codex, OMP, Tern, Hermes, Muse and Antigravity adapters
-ship too).
+You need git, Node, Python 3, ripgrep, jq, Bun (most house scripts run on it), pnpm and qmd (local
+semantic search; models download on first use, about 2 GB). The agent harness comes in step 4: the
+house is not tied to one.
 
 **macOS.** Install Homebrew from <https://brew.sh> if it isn't there yet, then:
 
@@ -29,7 +28,6 @@ ship too).
 brew install git gh node python ripgrep jq
 brew install oven-sh/bun/bun
 npm install -g pnpm @tobilu/qmd
-curl -fsSL https://claude.ai/install.sh | bash
 ```
 
 **Windows** (PowerShell, as yourself, not as administrator):
@@ -41,13 +39,11 @@ winget install --id OpenJS.NodeJS.LTS -e; winget install --id Python.Python.3.12
 winget install --id BurntSushi.ripgrep.MSVC -e; winget install --id jqlang.jq -e
 winget install --id Oven-sh.Bun -e
 npm install -g pnpm @tobilu/qmd
-irm https://claude.ai/install.ps1 | iex
 [Environment]::SetEnvironmentVariable('Path', "$env:USERPROFILE\.bun\bin;" + [Environment]::GetEnvironmentVariable('Path','User'), 'User')
 ```
 
 **Linux.** Use your distro's packages for git, gh, node, python3, ripgrep and jq; install Bun from
-<https://bun.sh>; then `npm install -g pnpm @tobilu/qmd` and the Claude Code install script for your
-platform.
+<https://bun.sh>; then `npm install -g pnpm @tobilu/qmd`.
 
 ### 3. Plant the house
 
@@ -60,35 +56,53 @@ bun scripts/house-init.ts --house <name> --operator <your-name>
 ```
 
 The house name names the tree for what happens in it (a phenomenon or a work), not after a person.
+Planting fills the placeholders, wires the push gates, and re-derives `AGENTS.md` (the orientation
+for the harnesses that read that name) from the `CLAUDE.md` it just filled.
 
-### 4. Install the seat you use
+### 4. Wire your seats
+
+A seat is one agent harness on this machine, wired to the house. The house is the same from every
+seat, so choose by what you already run. One is enough, and another can be added any day. Install
+the harness itself first, then do its step here from the house root (`python` for `python3` on
+Windows).
+
+- **Antigravity CLI** (`agy`): `python3 scripts/antigravity/install-seat.py`. Start `agy` in the
+  house root.
+- **Claude Code**: install it with `curl -fsSL https://claude.ai/install.sh | bash` (macOS, Linux)
+  or `irm https://claude.ai/install.ps1 | iex` (Windows PowerShell). Then
+  `python3 scripts/claude-code/install-seat.py` (hooks, theme, subagents) and
+  `bun scripts/link-agent-memory.ts` (the memory store as its per-project memory).
+- **Codex**: open `.codex/hooks.json` and point its two commands at this tree: the absolute paths
+  of `.codex/hooks/load-principle-lattice.py` and `.codex/hooks/load-lex-domus.py`, run with
+  `python3` on macOS or Linux. Codex asks to approve the hooks at the first interactive run.
+- **Cursor**: nothing to run. Turn on third-party extensibility so that it reads `CLAUDE.md`; the
+  rules and hooks under `.cursor/` are already in the tree.
+- **Grok Build, Amore Build**: nothing to run. They read `.grok/rules/` and `.amore/rules/` from
+  the tree.
+- **Hermes**: run `scripts/hermes/sync-scan-exempt-skills.py` with the Python of your Hermes
+  environment. It makes the house skills visible to Hermes.
+- **Muse**: install the plugin at `scripts/muse/plugin/` and approve its hooks
+  (`muse plugins approve`).
+- **OMP**: `bun install -g @oh-my-pi/pi-coding-agent`, then `python3 scripts/omp/install-seat.py`.
+- **Tern** (a terminal cockpit for these seats): `python3 scripts/tern/install-seat.py`.
+
+Then, whichever seats you chose:
 
 ```sh
-python3 scripts/claude-code/install-seat.py          # Claude Code hooks, theme, subagents
-# python on Windows: python scripts/claude-code/install-seat.py
-
-bun scripts/link-agent-memory.ts                     # memory store as Claude Code auto-memory
 bun scripts/cron/install.ts                          # nightly lint / sweep / index jobs
-
-# Optional harnesses (install only what you run):
-python3 scripts/omp/install-seat.py                  # OMP
-python3 scripts/tern/install-seat.py                  # Tern
-python3 scripts/antigravity/install-seat.py           # Antigravity CLI
-python3 scripts/sync-cursor-orientation-rules.py      # Cursor rules from the lattice + Law
-python3 scripts/sync-grok-orientation-rules.py        # Grok Build / Amore Build rules
-python3 scripts/sync-agents-md.py                     # AGENTS.md for Muse / Codex / Antigravity
 ```
 
-Then open the tree in your harness and start a session.
+Open the tree in your harness and start a session.
 
 ## Part 2. The first session
 
-Point the agent at this tree. Ask it to read `CLAUDE.md` and `context/current-state.md`, confirm the
-lattice loaded, and help you write the first lines of `context/voice.md` (how you want to work
-together). Triage is empty on purpose: your inbox and tasks begin here.
+Point the agent at this tree. Ask it to read the house orientation (`CLAUDE.md`, or `AGENTS.md` on a
+harness that reads that name) and `context/current-state.md`, confirm the lattice loaded, and help
+you write the first lines of `context/voice.md` (how you want to work together). Triage is empty on
+purpose: your inbox and tasks begin here.
 
 ## Part 3. After that
 
 Continuity lives in what is written into the tree. Seed releases (if you track the public seed as a
 `seed` remote) arrive per `UPGRADING.md`. The knowledge base is curated doctrine, not a dump of
-someone else's life — grow your own articles under `knowledge/` as you earn them.
+someone else's life. Grow your own articles under `knowledge/` as you earn them.
