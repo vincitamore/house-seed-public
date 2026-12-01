@@ -1,0 +1,7 @@
+# Cursor loads both CLAUDE.md (when third-party extensibility is enabled) and
+# AGENTS.md, and only deduplicates them when inode or trimmed content matches.
+# Root AGENTS.md is a derived abridgment of CLAUDE.md for harnesses that cannot
+# read CLAUDE.md directly (Muse, Codex, Antigravity). Suppress it under Cursor
+# so canonical CLAUDE.md loads once with zero duplication (Lex domus V.5.7).
+# Leading slash anchors to repo root so nested projects/*/AGENTS.md stay visible.
+/AGENTS.md

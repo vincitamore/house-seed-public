@@ -1,0 +1,10 @@
+{
+  "name": "praxis-load",
+  "version": "0.1.0",
+  "description": "Loads context/praxis.md from the house tree and injects it as a session_start <session-context> custom_message. Parallel to session-orient but for agent-curated operational dispositions rather than dynamic counts. See context/praxis.md §0 for the maintenance discipline.",
+  "type": "module",
+  "main": "index.ts",
+  "omp": {
+    "extensions": ["./index.ts"]
+  }
+}

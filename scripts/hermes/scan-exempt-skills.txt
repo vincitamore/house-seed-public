@@ -1,0 +1,2 @@
+# Skills Hermes may skip when scanning for house-only paths (public seed: none).
+# Add a skill name per line if a seat needs an exemption.

@@ -1,0 +1,31 @@
+schema = 1
+id = "opus"
+name = "Opus House"
+version = "0.1.0"
+description = "Opus house status chrome, Regula command lenses, the Vitrum + Iris native TSP block, wikilink routing, and cx.agents orchestration (the Agora pane is the agora plugin's)"
+icon = "compass"
+host = "host.luau"
+window = "window.luau"
+styles = ["style.css"]
+
+[[blocks]]
+id = "vitrum"
+title = "Vitrum & Iris"
+icon = "compass"
+palette = true
+
+[[lenses]]
+id = "regula-status"
+match = ["regula status*", "vitrum status*"]
+
+[[lenses]]
+id = "regula-tasks"
+match = ["regula task list*", "regula tasks*"]
+
+[[lenses]]
+id = "regula-inbox"
+match = ["regula inbox list*"]
+
+[[lenses]]
+id = "regula-reminders"
+match = ["regula reminder list*"]

@@ -1,0 +1,23 @@
+{
+  "description": "Codex-specific project orientation. The user-level SessionStart hook supplies the dynamic Opus summary; these hooks supply the canonical normative lattice and the Law of the house (context/lex-domus.md).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python '<house root>/.codex\\hooks\\load-principle-lattice.py'",
+            "timeout": 5,
+            "additionalContextLimit": 10000
+          },
+          {
+            "type": "command",
+            "command": "python '<house root>/.codex\\hooks\\load-lex-domus.py'",
+            "timeout": 5,
+            "additionalContextLimit": 18000
+          }
+        ]
+      }
+    ]
+  }
+}

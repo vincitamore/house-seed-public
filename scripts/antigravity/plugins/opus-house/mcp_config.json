@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "qmd": {
+      "command": "node",
+      "args": [
+        "mcp.mjs",
+        "qmd"
+      ]
+    }
+  }
+}

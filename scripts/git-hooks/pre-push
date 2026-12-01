@@ -1,0 +1,12 @@
+#!/bin/sh
+# The house's push gates (scripts/git-hooks/house-gates.ts), run for every ref pushed to the trunk.
+# Installed by `git config core.hooksPath scripts/git-hooks` (scripts/house-init.ts does it).
+# A non-zero exit refuses the push; the commits stay intact locally.
+status=0
+case "$2" in *house-seed*) echo "pre-push: refusing to push a house to the seed repository ($2)" >&2; exit 1 ;; esac
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in refs/heads/main|refs/heads/master) ;; *) continue ;; esac
+  case "$local_sha" in 0000000000000000000000000000000000000000) continue ;; esac  # a delete
+  bun scripts/git-hooks/house-gates.ts "$remote_sha" "$local_sha" || status=1
+done
+exit $status

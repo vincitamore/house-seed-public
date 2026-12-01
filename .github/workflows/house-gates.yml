@@ -1,0 +1,17 @@
+name: house gates
+
+# The same gates the local pre-push hook enforces. GitHub cannot refuse a push, so this records the
+# verdict on every push to the trunk: a red run means a gate was bypassed and the fix is owed.
+on:
+  push:
+    branches: [main, master]
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+      - run: bun scripts/git-hooks/house-gates.ts "${{ github.event.before }}" "${{ github.sha }}"

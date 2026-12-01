@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "name": "opus-house",
+  "displayName": "Opus House",
+  "version": "0.4.0",
+  "description": "Loads the house orientation at session start (current state, voice, project map, the principle lattice and the Law); runs the maintenance check at stop and the prompt-surface check after edits.",
+  "compat": {
+    "source": "native",
+    "manifestDir": ".muse-plugin"
+  },
+  "capabilities": {
+    "hooks": [
+      {"id": "orient", "event": "SessionStart", "command": ["python", "hooks/orient.py"], "timeoutMs": 60000, "statusMessage": "Loading opus orientation"},
+      {"id": "current-state-1", "event": "SessionStart", "command": ["python", "hooks/current-state-1.py"], "timeoutMs": 15000, "statusMessage": "Loading current state (1/5)"},
+      {"id": "current-state-2", "event": "SessionStart", "command": ["python", "hooks/current-state-2.py"], "timeoutMs": 15000, "statusMessage": "Loading current state (2/5)"},
+      {"id": "current-state-3", "event": "SessionStart", "command": ["python", "hooks/current-state-3.py"], "timeoutMs": 15000, "statusMessage": "Loading current state (3/5)"},
+      {"id": "current-state-4", "event": "SessionStart", "command": ["python", "hooks/current-state-4.py"], "timeoutMs": 15000, "statusMessage": "Loading current state (4/5)"},
+      {"id": "current-state-5", "event": "SessionStart", "command": ["python", "hooks/current-state-5.py"], "timeoutMs": 15000, "statusMessage": "Loading current state (5/5)"},
+      {"id": "voice-1", "event": "SessionStart", "command": ["python", "hooks/voice-1.py"], "timeoutMs": 15000, "statusMessage": "Loading voice (1/2)"},
+      {"id": "voice-2", "event": "SessionStart", "command": ["python", "hooks/voice-2.py"], "timeoutMs": 15000, "statusMessage": "Loading voice (2/2)"},
+      {"id": "project-map-1", "event": "SessionStart", "command": ["python", "hooks/project-map-1.py"], "timeoutMs": 15000, "statusMessage": "Loading the project map (1/6)"},
+      {"id": "project-map-2", "event": "SessionStart", "command": ["python", "hooks/project-map-2.py"], "timeoutMs": 15000, "statusMessage": "Loading the project map (2/6)"},
+      {"id": "project-map-3", "event": "SessionStart", "command": ["python", "hooks/project-map-3.py"], "timeoutMs": 15000, "statusMessage": "Loading the project map (3/6)"},
+      {"id": "project-map-4", "event": "SessionStart", "command": ["python", "hooks/project-map-4.py"], "timeoutMs": 15000, "statusMessage": "Loading the project map (4/6)"},
+      {"id": "project-map-5", "event": "SessionStart", "command": ["python", "hooks/project-map-5.py"], "timeoutMs": 15000, "statusMessage": "Loading the project map (5/6)"},
+      {"id": "project-map-6", "event": "SessionStart", "command": ["python", "hooks/project-map-6.py"], "timeoutMs": 15000, "statusMessage": "Loading the project map (6/6)"},
+      {"id": "lattice-1", "event": "SessionStart", "command": ["python", "hooks/lattice-1.py"], "timeoutMs": 15000, "statusMessage": "Loading the principle lattice (1/3)"},
+      {"id": "lattice-2", "event": "SessionStart", "command": ["python", "hooks/lattice-2.py"], "timeoutMs": 15000, "statusMessage": "Loading the principle lattice (2/3)"},
+      {"id": "lattice-3", "event": "SessionStart", "command": ["python", "hooks/lattice-3.py"], "timeoutMs": 15000, "statusMessage": "Loading the principle lattice (3/3)"},
+      {"id": "lex-1", "event": "SessionStart", "command": ["python", "hooks/lex-1.py"], "timeoutMs": 15000, "statusMessage": "Loading the Law (1/2)"},
+      {"id": "lex-2", "event": "SessionStart", "command": ["python", "hooks/lex-2.py"], "timeoutMs": 15000, "statusMessage": "Loading the Law (2/2)"},
+      {"id": "stop", "event": "Stop", "command": ["python", "hooks/stop.py"], "timeoutMs": 60000, "statusMessage": "Checking session maintenance"},
+      {"id": "post-tool-use", "event": "PostToolUse", "command": ["python", "hooks/post-tool-use.py"], "timeoutMs": 45000, "statusMessage": "Checking prompt-surface edit"}
+    ]
+  }
+}

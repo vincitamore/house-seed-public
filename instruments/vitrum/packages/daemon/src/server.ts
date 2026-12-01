@@ -1,0 +1,121 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// server.ts — Bun.serve manual router over DaemonDeps (dependency injection: the
+// router is testable against a fake OrgIndex + fake sibling modules). Mirrors the
+// legacy Axum route table (mod.rs) for the 11 core read endpoints.
+//
+// Routing model:
+//   - exact-path routes matched first (/api/health, /api/status, …, /api/files,
+//     /api/search, /api/graph, /api/projects);
+//   - then wildcard-capture routes (/api/files/{*path}, /api/assets/{*path},
+//     /api/projects/{name}/tree, /api/projects/{name}/file/{*path}). Captures are
+//     percent-decoded the way axum decodes path params.
+//   - unknown routes and non-GET methods → 404 (empty body).
+//
+// EVERY response (success or error) carries the global CORS headers — enforced by
+// the http.ts helpers each handler returns through. Unknown query params are
+// ignored everywhere (we only read the params each handler honors).
+// ─────────────────────────────────────────────────────────────────────────────
+
+import type { DaemonDeps } from './contract.ts';
+import { emptyStatus } from './routes/http.ts';
+import { health } from './routes/health.ts';
+import { status } from './routes/status.ts';
+import { launchPresets } from './routes/launch-presets.ts';
+import { getFile, listFiles } from './routes/files.ts';
+import { getAsset } from './routes/assets.ts';
+import { searchRoute } from './routes/search.ts';
+import { graphRoute } from './routes/graph.ts';
+import { listProjects, projectFile, projectTree } from './routes/projects.ts';
+import { daemonStatus } from './routes/daemon-status.ts';
+import { mercuryRoute } from './routes/mercury.ts';
+import { qmdSearchRoute } from './routes/qmd.ts';
+
+const FILES_PREFIX = '/api/files/';
+const ASSETS_PREFIX = '/api/assets/';
+const PROJECT_TREE_RE = /^\/api\/projects\/([^/]+)\/tree$/;
+const PROJECT_FILE_RE = /^\/api\/projects\/([^/]+)\/file\/(.+)$/;
+
+/** Percent-decode an axum path capture; fall back to the raw text on malformed
+ *  escapes (axum would 400, but that is not in the read-parity surface). */
+function decode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+function handle(deps: DaemonDeps, req: Request): Response | Promise<Response> {
+  const url = new URL(req.url);
+  const pathname = url.pathname;
+  const params = url.searchParams;
+
+  // Mercury state-surface routes handle their own methods (GET reads + POST
+  // governance) — dispatched before the GET-only guard below.
+  if (pathname.startsWith('/api/mercury/')) return mercuryRoute(deps.config, req);
+
+  if (req.method !== 'GET') return emptyStatus(404);
+
+  switch (pathname) {
+    case '/api/health':
+      return health();
+    case '/api/status':
+      return status(deps);
+    case '/api/daemon/status':
+      // Daemon-identity handshake for clients' isDaemonUp (not parity-gated —
+      // see routes/daemon-status.ts). Registered like legacy's daemon_mgmt nest.
+      return daemonStatus(deps.config);
+    case '/api/launch-presets':
+      return launchPresets(deps.config);
+    case '/api/files':
+      return listFiles(deps, {
+        type: params.get('type') ?? undefined,
+        prefix: params.get('prefix') ?? undefined,
+        exclude_prefix: params.get('exclude_prefix') ?? undefined,
+      });
+    case '/api/search':
+      return searchRoute(deps, params.get('q'));
+    case '/api/graph':
+      return graphRoute(deps, params);
+    case '/api/qmd/search':
+      return qmdSearchRoute(deps.config, params);
+    case '/api/projects':
+      return listProjects(deps);
+  }
+
+  if (pathname.startsWith(FILES_PREFIX)) {
+    return getFile(deps, decode(pathname.slice(FILES_PREFIX.length)));
+  }
+  if (pathname.startsWith(ASSETS_PREFIX)) {
+    return getAsset(deps, decode(pathname.slice(ASSETS_PREFIX.length)));
+  }
+
+  const treeM = PROJECT_TREE_RE.exec(pathname);
+  if (treeM) return projectTree(deps, decode(treeM[1]));
+
+  const fileM = PROJECT_FILE_RE.exec(pathname);
+  if (fileM) return projectFile(deps, decode(fileM[1]), decode(fileM[2]));
+
+  return emptyStatus(404);
+}
+
+/** The fetch handler over injected deps — the unit under test in route tests.
+ *  Returns a Promise for the async routes (mercury governance body-parse, qmd
+ *  daemon round-trip); Bun.serve accepts `Response | Promise<Response>`. */
+export function buildFetch(deps: DaemonDeps): (req: Request) => Response | Promise<Response> {
+  return (req) => handle(deps, req);
+}
+
+/** Start Bun.serve on config.port with the wired deps. Returns the Bun server.
+ *
+ *  Loopback-only by design: Bun's default hostname is 0.0.0.0 (all
+ *  interfaces), which served the entire org index to the LAN until
+ *  2026-08-04 (found via the iris fork of this file). Pinned, not
+ *  configurable — a remote surface, when wanted, is a deliberate tier. */
+export function startServer(deps: DaemonDeps): ReturnType<typeof Bun.serve> {
+  return Bun.serve({
+    hostname: "127.0.0.1",
+    port: deps.config.port,
+    fetch: buildFetch(deps),
+  });
+}

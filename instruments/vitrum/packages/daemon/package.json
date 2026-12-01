@@ -1,0 +1,19 @@
+{
+  "name": "@vitrum/daemon",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Vitrum Bun index/read daemon — parses via @vitrum/regula, serves the org index over HTTP. Golden-master parity with the legacy Rust daemon via @vitrum/parity.",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "bun test",
+    "start": "bun src/index.ts"
+  },
+  "dependencies": {
+    "@vitrum/regula": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "bun-types": "latest"
+  }
+}

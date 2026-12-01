@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "models": {
+    "haiku": "anthropic/claude-haiku-5-5:medium",
+    "sonnet": "anthropic/claude-sonnet-5-5:high",
+    "opus": "anthropic/claude-opus-5-5:high",
+    "argon": "google-antigravity/gemini-4-argon:high"
+  },
+  "defaults": {
+    "harness": "omp",
+    "host": "tern",
+    "model": "opus",
+    "rooms": "{{@rooms}}",
+    "wake": "mine",
+    "preamble": "off",
+    "profile": "PROFILE.md",
+    "workdir": { "files": { "CLAUDE.md": "{{@orientation}}" } },
+    "skills": { "dir": "{{SKILLS_DIR}}", "names": "{{@skills}}" }
+  },
+  "residents": {
+    "{{ROOM}}.messenger": { "role": "messenger", "harness": "agora", "wake": "all", "rooms": ["{{ROOM}}"], "tenure": "standing", "args": ["--human-name", "{{HOST}}"] },
+    "{{ROOM}}.orchestrator": { "role": "orchestrator", "model": "{{MODEL_ORCHESTRATOR}}", "tenure": "standing", "context": { "ceiling": 200000 }, "append": "{{@append_orchestrator}}" },
+    "{{ROOM}}.coding": { "role": "coding", "model": "{{MODEL_CODING}}", "tenure": "standing", "max": "{{@max_coding}}", "append": "{{@append_coding}}" },
+    "{{ROOM}}.review": { "role": "review", "model": "{{MODEL_REVIEW}}", "tenure": "standing", "lineage": "different-from-coding", "context": { "ceiling": 150000 }, "append": "{{@append_review}}" }
+  },
+  "grants": {
+    "{{ROOM}}.orchestrator": {
+      "roles": "{{@grant_roles}}",
+      "models": "{{@grant_models}}",
+      "maxLive": "{{@max_live}}",
+      "maxHours": "{{@max_hours}}",
+      "card": "{{@grant_card}}"
+    }
+  }
+}

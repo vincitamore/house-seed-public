@@ -1,0 +1,1 @@
+- **C12. Adoption.** {{HOST}}, the host operator, rules this charter and every joint matter. {{COLLABORATOR}}'s acknowledgement is recorded in the Room subject with its message id. An objection is answered in writing and stays in the record, and it does not block. Leaving keeps a copy of the record.

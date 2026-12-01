@@ -1,0 +1,7 @@
+{
+  "servers": {
+    "marksman": {
+      "disabled": true
+    }
+  }
+}

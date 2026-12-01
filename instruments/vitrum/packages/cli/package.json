@@ -1,0 +1,21 @@
+{
+  "name": "@vitrum/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Vitrum CLI — the agent's org surface. Org CRUD via @vitrum/regula (direct-file) + index reads over the daemon.",
+  "bin": {
+    "regula": "./src/index.ts",
+    "vitrum": "./src/glass.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@vitrum/regula": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "bun-types": "latest"
+  }
+}

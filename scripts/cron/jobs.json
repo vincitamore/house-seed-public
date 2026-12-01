@@ -1,0 +1,35 @@
+{
+  "_note": "Registry of fixed recurring jobs run by scripts/cron/run.ts. Each job is a plain script runnable by hand with the same command the scheduler uses. `writes` is the ALLOW-LIST the runner enforces (paths outside it are flagged and never committed); `schedule` and `at` drive scripts/cron/install.ts (launchd, Task Scheduler, or systemd/crontab, by platform) and the staleness line the SessionStart hook prints (`stale_hours` = when a missing run is reported).",
+  "jobs": {
+    "org-lints": {
+      "summary": "Run the structural gates (knowledge README drift, memory-index drift, regula lint); write ONE capture only when something drifted.",
+      "command": ["bun", "scripts/cron/org-lints.ts"],
+      "schedule": "daily",
+      "at": "03:30",
+      "stale_hours": 48,
+      "writes": ["inbox/captures/"],
+      "env": [],
+      "cost_ceiling_usd": 0
+    },
+    "skill-lint-sweep": {
+      "summary": "Lint the whole prompt surface; write ONE capture when errors exist.",
+      "command": ["bun", "scripts/cron/skill-lint-sweep.ts"],
+      "schedule": "daily",
+      "at": "03:40",
+      "stale_hours": 48,
+      "writes": ["inbox/captures/"],
+      "env": [],
+      "cost_ceiling_usd": 0
+    },
+    "qmd-update": {
+      "summary": "Refresh the local semantic index over the tree.",
+      "command": ["node", "scripts/cron/qmd-update.mjs"],
+      "schedule": "daily",
+      "at": "03:45",
+      "stale_hours": 48,
+      "writes": [],
+      "env": [],
+      "cost_ceiling_usd": 0
+    }
+  }
+}

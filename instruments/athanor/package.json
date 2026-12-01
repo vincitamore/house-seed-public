@@ -1,0 +1,23 @@
+{
+  "name": "athanor",
+  "version": "0.0.1",
+  "description": "Sovereign agent orchestration harness",
+  "type": "module",
+  "scripts": {
+    "pipeline": "bun run src/index.ts",
+    "spike:conversation": "bun run spike/01-conversation.ts",
+    "spike:tools": "bun run spike/02-tool-loop.ts",
+    "spike:multi-agent": "bun run spike/03-multi-agent.ts",
+    "spike:cost": "bun run spike/04-cost-comparison.ts",
+    "spike:cli-orchestrator": "bun run spike/05-cli-orchestrator.ts",
+    "spike:cli-subagents": "bun run spike/06-cli-subagents.ts",
+    "spike:cli-pipeline": "bun run spike/07-cli-forge-pipeline.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.0"
+  }
+}

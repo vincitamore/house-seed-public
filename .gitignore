@@ -1,0 +1,29 @@
+# Machine-local Claude Code config (permissions, MCP enablement): every seat keeps its own
+.claude/settings.local.json
+
+# Dependencies and build output
+node_modules/
+**/node_modules/
+dist/
+target/
+.turbo/
+.next/
+__pycache__/
+*.pyc
+
+# Local state, logs and scratch
+.tmp/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+forge/cron/log.jsonl
+forge/cron/locks/
+
+# Other harnesses' per-seat skill catalogs (links, recreated per seat)
+.agents/
+
+# Projects are independent repositories cloned into projects/ and not tracked by the house.
+# Un-ignore a project by name only when it is intentionally tracked in this tree.
+projects/*/

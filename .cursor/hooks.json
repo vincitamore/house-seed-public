@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "python .cursor/hooks/session-start-orient.py",
+        "timeout": 15
+      }
+    ],
+    "stop": [
+      {
+        "command": "python .cursor/hooks/stop-maintenance-check.py",
+        "timeout": 10,
+        "loop_limit": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "maintenance-gate",
+  "version": "0.2.0",
+  "description": "Port of stop-maintenance-check.py to omp (post-Fable: phrase-only release; capture writes soft-ack). Synthesizes a continuation at turn_end when long sessions yield without the release phrase.",
+  "type": "module",
+  "main": "index.ts",
+  "omp": {
+    "extensions": ["./index.ts"]
+  }
+}

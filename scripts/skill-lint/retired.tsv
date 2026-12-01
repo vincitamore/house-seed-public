@@ -1,0 +1,25 @@
+# Retired tokens: a name a ruling or a shipped change took out of service.
+# A prompt surface that still says it teaches the retired thing. Matched literally,
+# case-insensitive, fences included. A line that itself states the retirement
+# (matches retired.allow below) is not a finding.
+#
+# DISCIPLINE: a ruling, rename or retirement adds its rows HERE in the same commit
+# that lands it, and the decision's `resolution` links this file. This is how
+# "keep every skill current with rulings" becomes checkable instead of remembered.
+#
+# Columns (TAB): token  replaced_by  source
+@allow	retire[ds]?|successor|retiring|archived|rollback|historical|superseded|legacy|replaced|succeeds|renamed|deprecated|predecessor|was dropped
+Rubedo allowlist	the ACTION_PARITY_TABLE catalog (src/actions.ts)	CLAUDE.md § Mercury governance (engine adopted 2026-07-22)
+ALLOWED_RECIPES	the ACTION_PARITY_TABLE catalog (src/actions.ts)	CLAUDE.md § Mercury governance (engine adopted 2026-07-22)
+Speculum-Rubedo	catalog/budget gating in the action table	CLAUDE.md § Mercury governance
+worktree-auto-commit-proposal	doc-only proposals in forge/proposals/	CLAUDE.md § Mercury governance
+inspect_image	the Read tool (inspect_image is an OMP tool, not Claude Code)	archive/reports/prompt-audit-2026-09-23
+/examen	/regula (the regula CLI)	CLAUDE.md § Retired MCPs (2026-07-03)
+mcp__examen	the regula CLI	CLAUDE.md § Retired MCPs (2026-07-03)
+mcp__iron-rod	the iron-rod CLI	CLAUDE.md § Retired MCPs (2026-07-07)
+`/tui`	/opentui	CLAUDE.md § Skills (renamed 2026-08-25)
+Vitrum's Rust daemon	the Bun vitrum daemon on 3850	CLAUDE.md § instruments/vitrum
+arcus-build	amore-build (the harness fork, ../amore-build)	CLAUDE.md § projects/amore-build (renamed from arcus-build)
+the tui skill	/opentui	CLAUDE.md § Skills (renamed 2026-08-25)
+projects/latin	projects/linguae (the same folder, one junction; renamed 2026-09-28)	inbox/decisions/resolved/language-instruments-d1-d8.md D3
+amoyer/latin	amoyer/linguae (forge; GitHub mirror <originating org>/linguae)	inbox/decisions/resolved/language-instruments-d1-d8.md D3

@@ -1,0 +1,43 @@
+# skill-lint text rules: the ONE source both implementations read.
+# Readers: scripts/skill-lint/lint.ts (Bun; edit hook, cron, measurement) and
+# scripts/forge-hooks/skill-lint-gate.sh (BusyBox sh + grep -E at the forge).
+# test-skill-lint-gate.ts binds the two by a differential over the tree.
+#
+# Columns (TAB-separated): id  severity  flags  scope  pattern  allow
+#   severity  error | warn          both are ratcheted per file (a push may only lower a count)
+#   flags     i = case-insensitive, c = case-sensitive
+#   scope     all = every line; prose = lines outside ``` fences
+#   pattern   POSIX ERE, the subset BusyBox grep -E and JS RegExp agree on: no \b \d \s,
+#             no lookaround; [[:alnum:]] and [[:space:]] are the only classes (lint.ts maps them)
+#   allow     ERE; a matching line is skipped for this rule ("-" = none)
+#
+# Retired tokens live in retired.tsv; model ids in models.tsv.
+
+secret-anthropic	error	c	all	sk-ant-[A-Za-z0-9_-]{20,}	-
+secret-github	error	c	all	gh[pousr]_[A-Za-z0-9]{30,}	-
+secret-slack	error	c	all	xox[baprs]-[A-Za-z0-9-]{10,}	-
+secret-aws	error	c	all	AKIA[0-9A-Z]{16}	-
+secret-pem	error	c	all	-----BEGIN [A-Z ]*PRIVATE KEY-----	-
+secret-login-pair	error	c	all	`[^` ]+@[^` ]+` +/ +`[^` <>$*]{6,}`	-
+secret-password	error	i	all	(password|passwd)[ ]*[:=][ ]*[`'"][^`'"<>$* ]{6,}[`'"]	-
+trailer-pinned	error	c	all	Co-Authored-By: *(Claude|Fable|Opus|Sonnet|Haiku|Mythos)	signs|signed by|each model|<
+append-corrected-caps	warn	c	prose	(CORRECTED|FALSIFIED|RETRACTED|OVERTURNED|ERRATUM)	-
+append-corrected-dated	warn	i	prose	(^|[^[:alnum:]])corrected (on |in )?[0-9]{4}-	-
+append-supersedes	warn	i	prose	supersedes? (the )?(clauses?|rules?|text|entry|note|above|below)	-
+append-overturns	warn	i	prose	overturns? (parts of )?(the|this)	-
+append-erratum	warn	i	prose	(^|[^[:alnum:]])errat(um|a)([^[:alnum:]]|$)	-
+append-strikethrough	warn	c	prose	~~[^~]+~~	-
+append-fixed-dated	warn	i	prose	[(]fixed [0-9]{4}-	-
+append-was-wrong	warn	i	prose	was (itself )?(refuted|wrong|falsified)	-
+append-prior-version	warn	i	prose	(first|earlier|older|previous) version of this	-
+history-no-longer	warn	i	prose	(^|[^[:alnum:]])no longer([^[:alnum:]]|$)	-
+history-used-to	warn	i	prose	(^|[^[:alnum:]])used to (be|publish|say|live|run|miss|match|read|carry|work)	-
+history-previously	warn	i	prose	(was previously|previously (dropped|said|used|lived|ran|shipped|published))	-
+history-is-now	warn	i	prose	(^|[^[:alnum:]])(is|are|can|does|do|has|have|was|were) now [a-z]	-
+history-before-that	warn	i	prose	(^|[^[:alnum:]])(before|until) (that|this) (commit|change|fix|ruling|pass)	-
+history-rewritten	warn	i	prose	[(](rewritten|reworded|reversed|restated|amended|superseded) [0-9]{4}-	-
+history-former-rule	warn	i	prose	(^|[^[:alnum:]])(the|a) (former|old|retired|previous) (rule|rider|gotcha|claim|version|behaviou?r|text|entry)	-
+history-dated-heading	warn	c	prose	[*][*][^*]*[(][0-9]{4}-[0-9]{2}-[0-9]{2}[^*]*[)][^*]*[*][*]	-
+history-dated-paren	warn	i	prose	[(](added|renamed|moved|retired|measured|fixed|changed|corrected|updated|ratified) [0-9]{4}-[0-9]{2}-[0-9]{2}	-
+history-as-of	warn	i	prose	(^|[^[:alnum:]])as of [0-9]{4}-[0-9]{2}-[0-9]{2}	-
+history-until-lands	warn	i	prose	(until|when) [^.]{0,40} lands	-

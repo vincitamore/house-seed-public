@@ -1,0 +1,6 @@
+# Codex project config for a planted house. Paths are filled by house-init / the seat.
+# Add MCP servers here only when their binaries live in this tree.
+
+[mcp_servers.qmd]
+command = "node"
+args = ["{{HOUSE_ROOT}}/scripts/qmd-mcp.js"]

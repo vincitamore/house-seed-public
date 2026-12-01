@@ -1,0 +1,21 @@
+# House model registry: every claude-* id a prompt surface or pinning code may name.
+# An id absent from this file is an error (typo or invented); a superseded id is a
+# warning naming its successor. Update HERE at a model release, in the same commit
+# that re-baselines anything pinned (then re-run /claude-api prompt-audit).
+#
+# Columns (TAB): id  status  successor
+claude-opus-5-5	current	-
+claude-opus-5	current	-
+claude-fable-5-2	current	-
+claude-fable-5-1	current	-
+claude-mythos-5-1	current	-
+claude-sonnet-5-5	current	-
+claude-sonnet-5	current	-
+claude-haiku-5-5	current	-
+claude-haiku-4-5	current	-
+claude-fable-5	superseded	claude-fable-5-1
+claude-opus-4-8	superseded	claude-opus-5
+claude-opus-4-7	superseded	claude-opus-5
+claude-opus-4-6	superseded	claude-opus-5
+claude-sonnet-4-6	superseded	claude-sonnet-5
+claude-sonnet-4-5	superseded	claude-sonnet-5
