@@ -7,8 +7,8 @@
 // files that carry them, regenerates AGENTS.md from the CLAUDE.md it just filled, sets
 // `core.hooksPath` to scripts/git-hooks, and prints what is left to do.
 // `--no-law` plants the house with the principle lattice and without the Law: it removes
-// context/lex-domus*.md, the Law's block from CLAUDE.md (between the law:begin/law:end markers), and
-// the copies of the Law derived into the rule directories.
+// context/lex-domus*.md, the Law's block from CLAUDE.md (between the law:begin/law:end markers), the
+// copies of the Law derived into the rule directories, and the skills' and subagents' citations of it.
 // Re-running is safe: once a placeholder is filled or the Law removed there is nothing left to do.
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -93,6 +93,29 @@ if (noLaw) {
         }
       }
     } catch { /* keep file intact if edited by hand */ }
+  }
+  // The skills and subagents cite the Law. Without it, a link to the Law points at nothing (skill-lint
+  // reports each one) and a line naming it as what governs is not true of this house, so both are cut
+  // and the sentence around them kept. A rule that only notes it came from the Law keeps the note: the
+  // rule itself is written out where it stands. A link this misses, because its text has since changed,
+  // still shows in the nightly skill-lint.
+  const lawCitations: Record<string, [string | RegExp, string][]> = {
+    ".claude/skills/writing/SKILL.md": [
+      [/ \(\[\[context\/lex-domus[^\]]*\]\][^)]*\)/g, ""],
+      ["The lattice floor and `Lex domus` govern aim.", "The lattice floor governs aim."],
+    ],
+    "scripts/claude-code/agents/architect.md": [["; `context/lex-domus.md` holds the Law of the house", ""]],
+    "scripts/claude-code/agents/reviewer.md": [
+      [" and Law (`context/lex-domus.md`)", ""],
+      ["Which glyphs, borders, or *Lex domus* canons govern", "Which glyphs or borders govern"],
+    ],
+  };
+  for (const [f, edits] of Object.entries(lawCitations)) {
+    const p = join(ROOT, f);
+    if (!existsSync(p)) continue;
+    const before = readFileSync(p, "utf8");
+    const after = edits.reduce((s, [from, to]) => (typeof from === "string" ? s.replaceAll(from, to) : s.replace(from, to)), before);
+    if (after !== before) { writeFileSync(p, after, "utf8"); console.log(`updated  ${f} (removed its Law citations)`); }
   }
 }
 

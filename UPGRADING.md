@@ -18,6 +18,10 @@ python3 scripts/sync-grok-orientation-rules.py
 qmd update && qmd embed
 ```
 
+A house planted with `--no-law` then re-runs `bun scripts/house-init.ts --house <name> --operator
+<name> --no-law`, which removes again whatever of the Law the release brought back: its files, its
+block in `CLAUDE.md`, the Codex hook that loads it, and its citations in the skills and subagents.
+
 Then re-check each seat this machine runs: its installer with `--check`, and without it when that
 exits non-zero (`CLAUDE.md`, "Seats", has each harness's line).
 
