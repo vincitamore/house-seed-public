@@ -1,6 +1,6 @@
 ---
 name: regula
-description: "Regula — opus's organization & continuity discipline, served by the org CLI (`regula <verb>`, global bun bin). Tasks, knowledge, inbox/captures + promote, reminders, lint, athanor pipelines. Load BEFORE any org CRUD or continuity op — quick captures, task management, knowledge distillation, inbox triage/promote, reminders, lint/maintenance, or athanor pipeline dispatch. Named for the @vitrum/regula write authority every verb runs through (org CRUD direct-file, works daemon-down; index reads — search/links/graph — over the Bun daemon on 3850). SKIP for a one-off file read/grep that touches no org lifecycle. NOT desktop file organization (that is /organize); NOT vitrum daemon/CLI/dash development (that is /vitrum)."
+description: "Regula — the house's organization & continuity discipline, served by the org CLI (`regula <verb>`, global bun bin). Tasks, knowledge, inbox/captures + promote, reminders, lint, athanor pipelines. Load BEFORE any org CRUD or continuity op — quick captures, task management, knowledge distillation, inbox triage/promote, reminders, lint/maintenance, or athanor pipeline dispatch. Named for the @vitrum/regula write authority every verb runs through (org CRUD direct-file, works daemon-down; index reads — search/links/graph — over the Bun daemon on 3850). SKIP for a one-off file read/grep that touches no org lifecycle. NOT desktop file organization (that is /organize); NOT vitrum daemon/CLI/dash development (that is /vitrum)."
 allowed-tools: Read, Glob, Grep, Bash
 ---
 
@@ -82,6 +82,14 @@ the body before saving.***
 ### Reminders
 `reminder list | get | create | update | complete | snooze | dismiss` — ISO datetimes; repeat semantics per the CLAUDE.md schema.
 
+- `regula reminder list` already includes active and completed reminders and takes no `--all` flag; subcommand `--help` is rejected as an unknown command — use `regula commands --json` to inspect verbs and flags.
+- **Overdue-reminder sweep procedure:**
+  1. Scan top-level `reminders/*.md` for files hand-edited to `status: completed` or `dismissed` and move them into `reminders/completed/` so the root folder reflects only live reminders.
+  2. Verify live state for each overdue item before acting, completing, dismissing, or updating it.
+  3. Record concrete verification evidence in the reminder body **before** running `regula reminder complete` or `dismiss` (both move the file into `reminders/completed/`).
+  4. Resolve linked `inbox/<type>/` investigations (`regula inbox resolve`) and complete linked `tasks/` (`regula task complete`) in the same breath so queues do not drift out of sync.
+  5. Run `regula lint` and `regula status`, normalize CRLF to LF on Windows-edited files, and stage only named paths when committing.
+
 ### Athanor Pipelines
 | Verb | Purpose |
 |------|---------|
@@ -114,6 +122,8 @@ All mercury verbs ride the Bun daemon's `/api/mercury/*` routes — sentinel sem
 **Run pipeline**: `athanor recipes` → `athanor run --preview` (sanity) → `athanor run` → `athanor status <name>`
 **Maintenance**: `regula lint` → fix issues
 
+**Read-only drift audit** (tasks/inbox/reminders vs `context/current-state.md`): start with `regula status` + `regula lint --json` — lint emits severity/field/path issues; bucket them by field to size the hygiene surface (staleness, coverage, schema errors) before reading any file. Extend with a filesystem frontmatter walk for what lint does not cover (misplaced `status: complete` files, `blocked-on` breakdown, paused-trigger-vs-tree-state checks, oldest-open inbox items). Cross-check current-state's copied counts against live regula counts — the copied line is the drifting side. Windows-seat pitfalls for the scanner: never run it via a `python - <<EOF` heredoc when it contains backslash path literals (MSYS mangles them into SyntaxError) — write the script to scratch and execute it; and do not trust `$TMPDIR` for redirect targets in git-bash — pass the explicit scratch path.
+
 ## Mercury Control Protocol (not present in this house)
 
 Applies only to a house that runs the daemon.
@@ -126,7 +136,7 @@ Applies only to a house that runs the daemon.
 
 ## Cron (fixed recurring freight)
 
-`scripts/cron/jobs.json` + `bun scripts/cron/run.ts <job> [--no-commit] [--dry]`. Jobs write only inside their allow-list (`forge/proposals/`, `forge/output/`, `forge/cron/`, `inbox/captures/`), never move/promote/delete; the session applies their proposals with the inbox verbs above (`inbox promote` / `move` / `archive`) exactly as for any other proposal. Read forge/cron/log.jsonl (originating house) or the SessionStart `**Cron**` line for the last run per job; MISSING means the scheduler did not fire. Registration on macOS: `bun scripts/cron/install-macos.ts [--check|--remove]` (one launchd agent per job). Current jobs: `org-lints` (daily, a deduped drift capture only when a gate fails), `skill-lint-sweep` (daily, one capture when the prompt surface has errors), `qmd-update` (daily).
+`scripts/cron/jobs.json` + `bun scripts/cron/run.ts <job> [--no-commit] [--dry]`. Jobs write only inside their allow-list (`forge/proposals/`, `forge/output/`, `forge/cron/`, `inbox/captures/`), never move/promote/delete; the session applies their proposals with the inbox verbs above (`inbox promote` / `move` / `archive`) exactly as for any other proposal. Read forge/cron/log.jsonl (originating house) or the SessionStart `**Cron**` line for the last run per job; MISSING means the scheduler did not fire. Registration across OS schedulers (launchd on macOS, Task Scheduler on Windows, systemd user timers or crontab on Linux): `bun scripts/cron/install.ts [--check|--remove]`. Current jobs: `org-lints` (daily, a deduped drift capture only when a gate fails), `skill-lint-sweep` (daily, one capture when the prompt surface has errors), `qmd-update` (daily).
 
 ## Stop-Hook Maintenance Pattern
 

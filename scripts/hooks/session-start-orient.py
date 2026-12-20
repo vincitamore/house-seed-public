@@ -165,7 +165,7 @@ def covenant_line(org_dir, session_model=None):
             return ('**Covenant**: not given. context/lex-domus.md holds a proposed covenant (Titulus I) '
                     'that the operator and the resident have not given; until they give it, it binds neither '
                     'party and no bearer is recorded. Read the Law as proposed text, not as a covenant in force.')
-        if os.environ.get('HOUSE_HARNESS') in ('muse',):
+        if os.environ.get('HOUSE_HARNESS') in ('muse', 'qwen'):
             # A harness that never bears the residence: bound by the Law, not a party to it.
             return (f'**Covenant**: Lex domus is in force (context/lex-domus.md, loaded with this session). '
                     f'You act in the house under the Law, not as a party to the covenant (Titulus I.1); '

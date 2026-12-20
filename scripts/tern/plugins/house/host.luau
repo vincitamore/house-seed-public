@@ -1,5 +1,5 @@
--- host.luau — Daemon-side entry for the Opus House Tern plugin (`plugin.opus`).
--- Full 8-Member Vitrum + Iris GPU TSP surface (`opus.vitrum`) + 4 Regula command lenses:
+-- host.luau — Daemon-side entry for the House Tern plugin (`plugin.house`).
+-- Full 8-Member Vitrum + Iris GPU TSP surface (`house.vitrum`) + 4 Regula command lenses:
 --   [1] Dashboard   — 6-card Bento grid, domain distribution bars, blocked/review spotlight, peers, cron
 --   [2] Tasks       — Status filters, windowed table, inline Markdown/link inspector, live Regula mutations (c/p/a/v)
 --   [3] Inbox       — Folder filters, triage table, inline Markdown reader, live Regula triage (x/t/d)
@@ -11,7 +11,7 @@
 
 local ui = tern.ui
 
-local function resolve_opus_root(): string
+local function resolve_house_root(): string
 	local env_root = tern.getenv("OPUS_ROOT") or tern.getenv("HOUSE_ROOT")
 	if env_root and env_root ~= "" then
 		return (string.gsub(env_root, "\\", "/"))
@@ -29,12 +29,12 @@ local function resolve_opus_root(): string
 		end
 	end
 	if cfg and cfg ~= "" then
-		local link_file = (string.gsub(cfg, "\\", "/")) .. "/plugins/opus.path"
+		local link_file = (string.gsub(cfg, "\\", "/")) .. "/plugins/house.path"
 		if tern.fs.exists(link_file) then
 			local ok_r, raw = pcall(tern.fs.read, link_file, 4096)
 			if ok_r and raw then
 				local p = (string.gsub((string.gsub(raw, "[\r\n]+$", "")), "\\", "/"))
-				local root = string.match(p, "^(.+)/scripts/tern/plugins/opus/?$")
+				local root = string.match(p, "^(.+)/scripts/tern/plugins/house/?$")
 				if root and root ~= "" and tern.fs.exists(root .. "/CLAUDE.md") then
 					return root
 				end
@@ -44,7 +44,13 @@ local function resolve_opus_root(): string
 	return up
 end
 
-local OPUS_ROOT = resolve_opus_root()
+-- A kv store Tern cannot parse must not break the block; the values read here are caches and one-shot flags.
+local function kv_get(key: string): any
+	local ok, value = pcall(tern.kv.get, key)
+	return if ok then value else nil
+end
+
+local OPUS_ROOT = resolve_house_root()
 local SNAPSHOT_SCRIPT = OPUS_ROOT .. "/scripts/tern/vitrum-snapshot.mjs"
 
 local function fmt_int(n: number?): string
@@ -77,7 +83,7 @@ local function load_cached_snapshot(): any
 		return cached_snapshot
 	end
 	local la = tern.getenv("LOCALAPPDATA") or ((tern.getenv("USERPROFILE") or tern.getenv("HOME") or "") .. "/AppData/Local")
-	local cache_file = (string.gsub(la, "\\", "/")) .. "/Tern/plugin-data/opus/snapshot-cache.json"
+	local cache_file = (string.gsub(la, "\\", "/")) .. "/Tern/plugin-data/house/snapshot-cache.json"
 	if tern.fs.exists(cache_file) then
 		local ok_r, raw = pcall(tern.fs.read, cache_file, 2000000)
 		if ok_r and raw and #raw > 0 then
@@ -379,7 +385,7 @@ local function render_header_shell(state: any, snap: any): Node
 
 	return ui.el("div", { key = "hdr", class = "v-header-shell" }, {
 		ui.el("div", { key = "brand", class = "v-brand-row" }, {
-			ui.el("span", { key = "title", class = "v-brand-title", text = "◆ OPUS HOUSE · VITRUM & IRIS" }),
+			ui.el("span", { key = "title", class = "v-brand-title", text = "◆ HOUSE · VITRUM & IRIS" }),
 			ui.el("div", { key = "meta_row", class = "v-pill-group" }, {
 				ui.el("span", { key = "meta", class = "v-brand-meta", text = status_str }),
 				ui.el("button", {
@@ -752,7 +758,7 @@ local function render_dashboard_tab(state: any, snap: any): Node
 			ui.span("● " .. tostring(p.harness or "?"), "strong"),
 			ui.span(tostring(p.model or "default")),
 			ui.span(tostring(p.pid or 0), "muted"),
-			ui.span(tostring(p.tree or "opus")),
+			ui.span(tostring(p.tree or "house")),
 			ui.span(tostring(p.started or ""), "muted"),
 		})
 		peer_acts[i] = { click = "tab=iris" }
@@ -1924,7 +1930,7 @@ end
 
 tern.block.define("vitrum", {
 	init = function(cx: BlockCx, args: { string }, saved: any)
-		local target_tab = tern.kv.get("vitrum_target_tab")
+		local target_tab = kv_get("vitrum_target_tab")
 		if target_tab then
 			tern.kv.set("vitrum_target_tab", nil)
 		end
@@ -1984,7 +1990,7 @@ tern.block.define("vitrum", {
 		if not state.snap then
 			return {
 				main = ui.col({
-					ui.progress(nil, "Indexing Opus House, Knowledge Graph & Iris Telemetry..."),
+					ui.progress(nil, "Indexing House, Knowledge Graph & Iris Telemetry..."),
 				}),
 				dock = render_dock(state),
 			}
@@ -2330,7 +2336,7 @@ tern.lens.define("regula-status", {
 				local ic = data.inbox or {}
 				local rc = data.reminders or {}
 				local mc = data.mercury or {}
-				return ui.card(ui.span("◆ Opus House Status (Regula)", "strong"), {
+				return ui.card(ui.span("◆ House Status (Regula)", "strong"), {
 					ui.kv({
 						{ ui.span("Tasks", "muted"), ui.span(string.format("%d active · %d blocked · %d review · %d backlog", tc.active or 0, tc.blocked or 0, tc.review or 0, tc.backlog or 0), "strong") },
 						{ ui.span("Inbox", "muted"), ui.span(string.format("%d open (%d decisions, %d investigations, %d ideas, %d captures)", ic.total or 0, ic.decisions or 0, ic.investigations or 0, ic.ideas or 0, ic.captures or 0)) },
@@ -2351,7 +2357,7 @@ tern.lens.define("regula-status", {
 		if #kv_rows == 0 then
 			return nil
 		end
-		return ui.card(ui.span("◆ Opus House Status", "strong"), { ui.kv(kv_rows) })
+		return ui.card(ui.span("◆ House Status", "strong"), { ui.kv(kv_rows) })
 	end,
 })
 
@@ -2500,7 +2506,7 @@ tern.process.run({ "node", SNAPSHOT_SCRIPT }, { cwd = OPUS_ROOT, timeout_ms = 20
 			cached_snapshot = decoded
 			tern.kv.set("vitrum_snapshot", nil)
 			update_status_bar_kv(decoded)
-			if tern.kv.get("run_host_smoke") == true then
+			if kv_get("run_host_smoke") == true then
 				tern.kv.set("run_host_smoke", nil)
 				local state = {
 					tab = "dashboard",

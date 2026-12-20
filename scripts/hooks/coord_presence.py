@@ -608,7 +608,8 @@ def origin_delta(org_dir: str, fetch_timeout: int = 4,
     return (f"**Origin** ({tree}): {n} commit{'s' if n != 1 else ''} at origin not in local HEAD"
             f" — authors: {', '.join(authors[:4])}"
             f"; dirs: {', '.join(dirs[:8])}{'…' if len(dirs) > 8 else ''}."
-            " Pull before writing." + ahead_line)
+            " Catch up before writing: `bash scripts/seat-sync/sync.sh .`"
+            " (OMP's git guard refuses `git pull` here)." + ahead_line)
 
 
 # --- notices (phase 2 — cross-machine push, consume-on-read) ---------------
@@ -682,7 +683,7 @@ def format_notices(entries: list[dict]) -> str | None:
         lines.append(
             f"**Notice**: push {e.get('repo')}/{e.get('branch')} by {e.get('pusher')}"
             f" — {e.get('commits')} commit(s), authors: {e.get('authors')}; dirs: {e.get('dirs')}"
-            f"{' at ' + ts + 'Z' if ts else ''}. Pull before writing."
+            f"{' at ' + ts + 'Z' if ts else ''}. Catch up before writing: `bash scripts/seat-sync/sync.sh <repo>`."
         )
     if len(entries) > 5:
         lines.append(f"**Notice**: … and {len(entries) - 5} earlier (consumed)")

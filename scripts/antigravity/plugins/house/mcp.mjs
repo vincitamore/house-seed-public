@@ -18,11 +18,11 @@ let spec;
 try {
   spec = JSON.parse(readFileSync(resolve(root, ".mcp.json"), "utf8")).mcpServers?.[name];
 } catch (error) {
-  console.error(`opus-house mcp: cannot read ${resolve(root, ".mcp.json")}: ${error.message}`);
+  console.error(`house mcp: cannot read ${resolve(root, ".mcp.json")}: ${error.message}`);
   process.exit(1);
 }
 if (!spec?.command) {
-  console.error(`opus-house mcp: no server named "${name}" in .mcp.json`);
+  console.error(`house mcp: no server named "${name}" in .mcp.json`);
   process.exit(1);
 }
 
@@ -55,7 +55,7 @@ const child = spawn(resolveCommand(spec.command), spec.args ?? [], {
   windowsHide: true,
 });
 child.on("error", (error) => {
-  console.error(`opus-house mcp: cannot start ${name}: ${error.message}`);
+  console.error(`house mcp: cannot start ${name}: ${error.message}`);
   process.exit(1);
 });
 child.on("exit", (code, signal) => process.exit(signal ? 1 : (code ?? 0)));

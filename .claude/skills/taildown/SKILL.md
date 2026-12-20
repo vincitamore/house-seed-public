@@ -9,7 +9,7 @@ description: Author or refine Taildown (.td) pages and portable HTML through the
 
 Update this adapter in the same change that moves the checkout, canonical skill, or work-tracking pointers. Update authoring contracts in the repository skill and its references, without copying syntax catalogs here. Keep release identity and progress in the linked work records; replace stale routing and compress superseded instructions.
 
-The repository skill is public and self-contained. Keep Opus paths, vocabulary, and task evidence in this adapter; check the public skill's links and containment after changing it.
+The repository skill is public and self-contained. Keep house paths, vocabulary, and task evidence in this adapter; check the public skill's links and containment after changing it.
 
 ## §1 AUTHORING AND IMPLEMENTATION
 

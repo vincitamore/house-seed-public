@@ -30,14 +30,16 @@ if (!house || !operator) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
+const py = process.platform === "win32" ? "python" : "python3";
 const values: Record<string, string> = {
   "{{HOUSE}}": house,
   "{{OPERATOR}}": operator,
   "{{SEED_DATE}}": today,
   "{{HOUSE_ROOT}}": ROOT.replaceAll("\\", "/"),
+  "{{PYTHON}}": py,
 };
 const FILES = [
-  "CLAUDE.md", "README.md", ".mcp.json", ".codex/config.toml",
+  "CLAUDE.md", "README.md", ".mcp.json", ".codex/config.toml", ".codex/hooks.json",
   "context/current-state.md", "context/previous-state.md", "context/voice.md", "context/project-map.md",
 ];
 
@@ -69,11 +71,45 @@ if (noLaw) {
     const t = s.replace("lattice, Law (covenant not yet given), ", "lattice (planted without the Law), ");
     if (t !== s) writeFileSync(cs, t, "utf8");
   }
+  const codexHooks = join(ROOT, ".codex/hooks.json");
+  if (existsSync(codexHooks)) {
+    try {
+      const parsed = JSON.parse(readFileSync(codexHooks, "utf8"));
+      const groups = parsed?.hooks?.SessionStart;
+      if (Array.isArray(groups)) {
+        let stripped = false;
+        for (const group of groups) {
+          if (Array.isArray(group?.hooks)) {
+            const next = group.hooks.filter((h: { command?: string }) => !String(h?.command ?? "").includes("load-lex-domus.py"));
+            if (next.length !== group.hooks.length) {
+              group.hooks = next;
+              stripped = true;
+            }
+          }
+        }
+        if (stripped) {
+          writeFileSync(codexHooks, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+          console.log("updated  .codex/hooks.json (removed load-lex-domus.py)");
+        }
+      }
+    } catch { /* keep file intact if edited by hand */ }
+  }
+}
+
+if (process.platform === "win32") {
+  const museManifest = join(ROOT, "scripts/muse/plugin/.muse-plugin/plugin.json");
+  if (existsSync(museManifest)) {
+    const before = readFileSync(museManifest, "utf8");
+    const after = before.replaceAll('"command": ["python3",', '"command": ["python",');
+    if (after !== before) {
+      writeFileSync(museManifest, after, "utf8");
+      console.log("updated  scripts/muse/plugin/.muse-plugin/plugin.json (python for Windows)");
+    }
+  }
 }
 
 // AGENTS.md is derived from the CLAUDE.md just filled, so it follows in the same act: a harness
 // that reads it must not meet the unplanted template.
-const py = process.platform === "win32" ? "python" : "python3";
 let derived = false;
 try {
   derived = Bun.spawnSync([py, join(ROOT, "scripts/sync-agents-md.py")], { cwd: ROOT, env: { ...process.env, ORG_ROOT: ROOT } }).exitCode === 0;
@@ -84,18 +120,20 @@ const hooks = Bun.spawnSync(["git", "-C", ROOT, "config", "core.hooksPath", "scr
 console.log(hooks.exitCode === 0 ? "wired    git push gates (core.hooksPath = scripts/git-hooks)" : "FAILED   could not set core.hooksPath");
 if (process.platform !== "win32") Bun.spawnSync(["chmod", "+x", join(ROOT, "scripts/git-hooks/pre-push")]);
 
-const left = Bun.spawnSync(["git", "-C", ROOT, "grep", "-l", "{{HOUSE\\|{{OPERATOR\\|{{SEED_DATE\\|{{HOUSE_ROOT", "--", ":!scripts/house-init.ts", ":!ONBOARDING.md"]).stdout.toString().trim();
+const left = Bun.spawnSync(["git", "-C", ROOT, "grep", "-l", "{{HOUSE\\|{{OPERATOR\\|{{SEED_DATE\\|{{HOUSE_ROOT\\|{{PYTHON", "--", ":!scripts/house-init.ts", ":!ONBOARDING.md"]).stdout.toString().trim();
 if (left) console.log(`\nplaceholders still present in:\n${left}`);
 
 console.log(`\n${changed} file(s) filled.`);
-console.log("Next (ONBOARDING.md, Part 1 step 4): wire the seats you run, any one or several.");
+console.log("Next (ONBOARDING.md, Part 1 steps 4-6): wire your seats, install regula/vitrum, and index qmd.");
 console.log(`  ${py} scripts/antigravity/install-seat.py       # Antigravity CLI`);
 console.log(`  ${py} scripts/claude-code/install-seat.py       # Claude Code; then: bun scripts/link-agent-memory.ts`);
 console.log(`  ${py} scripts/omp/install-seat.py               # OMP`);
 console.log(`  ${py} scripts/tern/install-seat.py              # Tern`);
-console.log("  Codex, Cursor, Grok Build, Hermes and Muse are wired from the tree: ONBOARDING.md has each one's step.");
+console.log("  Codex (.codex/hooks.json + .codex/config.toml), Cursor, Grok Build, Hermes and Muse are wired from the tree.");
 console.log("Then, for every seat:");
-console.log("  bun scripts/cron/install.ts                      # the nightly lint, sweep and index jobs");
+console.log("  (cd instruments/vitrum && pnpm install && cd packages/cli && bun link)   # regula + vitrum CLIs");
+console.log("  bun scripts/cron/install.ts                      # nightly lint, sweep and index jobs");
+console.log("  register qmd collections and run detached qmd embed (ONBOARDING.md step 6)");
 console.log("  commit and push this change.");
 const bunBin = join(process.env.HOME || process.env.USERPROFILE || "", ".bun", "bin");
 if (!(process.env.PATH || "").toLowerCase().includes(bunBin.toLowerCase())) {

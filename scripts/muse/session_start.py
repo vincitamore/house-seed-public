@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Muse Code SessionStart for opus: the house orientation, the lattice and the Law.
+"""Muse Code SessionStart for the house: orientation, the principle lattice, and the Law (when present).
 
 Muse reads the root AGENTS.md (derived from CLAUDE.md by scripts/sync-agents-md.py)
 but leaves CLAUDE.md's @-imports to each harness. Its budgets, measured 2026-10-06:
 all rules context together is truncated at 64 KiB, and each hook's stdout is
 capped at 16,384 bytes (over it, the hook is killed and contributes nothing).
 The house orientation surfaces therefore ride several SessionStart hooks of
-the opus-house plugin, one part each (operator ruling 2026-10-06: the three
+the house plugin, one part each (operator ruling 2026-10-06: the three
 referential orientation files load whole for Muse too, not as pointers):
 
   orient            the dynamic orientation (scripts/hooks/session-start-orient.py),
@@ -21,8 +21,8 @@ Output is plain text, which Muse takes as additional context (no JSON escaping).
 The plugin's hook files are thin trampolines into this script, so editing it
 never requires reinstalling the plugin.
 
-  python scripts/muse/session_start.py --part lattice-2   < hook-payload.json
-  python scripts/muse/session_start.py --check            # every part fits; parts rejoin to source
+  python3 scripts/muse/session_start.py --part lattice-2   < hook-payload.json
+  python3 scripts/muse/session_start.py --check            # every part fits; parts rejoin to source
 """
 
 from __future__ import annotations
@@ -74,7 +74,7 @@ def chunk(text: str, k: int) -> list[str]:
 
 def wrap(name: str, i: int, k: int, rel: str, body: str) -> str:
     return (
-        f'<session-context source="Muse SessionStart hook" org="opus" surface="{name}" part="{i}/{k}" file="{rel}">\n'
+        f'<session-context source="Muse SessionStart hook" org="house" surface="{name}" part="{i}/{k}" file="{rel}">\n'
         f"{body.strip()}\n</session-context>\n"
     )
 
@@ -83,8 +83,14 @@ def surface_part(part: str) -> str:
     name, idx = part.rsplit("-", 1)
     rel, k = SURFACES[name]
     i = int(idx)
-    text = (ORG / rel).read_text(encoding="utf-8")
-    return wrap(name, i, k, rel, chunk(text, k)[i - 1])
+    path = ORG / rel
+    if name == "lex" and not path.is_file():
+        return ""  # house planted with --no-law
+    text = path.read_text(encoding="utf-8")
+    body = chunk(text, k)[i - 1]
+    if not body.strip():
+        return ""
+    return wrap(name, i, k, rel, body)
 
 
 def orient(payload: dict) -> str:
@@ -113,7 +119,7 @@ def orient(payload: dict) -> str:
     if text:
         return text + "\n"
     err = (proc.stderr or "").strip()
-    return f"(opus orientation failed rc={proc.returncode}{': ' + err[:300] if err else ''})\n"
+    return f"(house orientation failed rc={proc.returncode}{': ' + err[:300] if err else ''})\n"
 
 
 def render(part: str, payload: dict) -> str:
@@ -123,7 +129,7 @@ def render(part: str, payload: dict) -> str:
         # Never emit past the ceiling: Muse would kill the hook and the session would get nothing.
         rel = SURFACES.get(part.rsplit("-", 1)[0], ("the orientation",))[0]
         return (
-            f"[opus] Muse hook part {part} is {size} bytes, over its {PART_CAP}-byte cap, and was withheld. "
+            f"[house] Muse hook part {part} is {size} bytes, over its {PART_CAP}-byte cap, and was withheld. "
             f"Read {rel} now, and tell the operator: scripts/muse/session_start.py --check fails.\n"
         )
     return out
@@ -132,12 +138,20 @@ def render(part: str, payload: dict) -> str:
 def check() -> int:
     ok = True
     for name, (rel, k) in SURFACES.items():
-        text = (ORG / rel).read_text(encoding="utf-8")
+        path = ORG / rel
+        if name == "lex" and not path.is_file():
+            print("OK   lex (absent; no Law)")
+            continue
+        text = path.read_text(encoding="utf-8")
         parts = chunk(text, k)
         if "".join(parts) != text:
             print(f"FAIL {rel}: parts do not rejoin to the source", file=sys.stderr)
             ok = False
+        n_blocks = len(split_blocks(text))
         for i, p in enumerate(parts, 1):
+            if not p.strip() and i > n_blocks:
+                print(f"OK   {name}-{i}: empty (fits in {n_blocks} part(s))")
+                continue
             size = len(wrap(name, i, k, rel, p).encode("utf-8"))
             flag = "OK  " if 0 < size <= PART_CAP and p.strip() else "FAIL"
             ok &= flag == "OK  "
@@ -172,7 +186,7 @@ def main() -> None:
     try:
         out = render(args.part, payload if isinstance(payload, dict) else {})
     except Exception as error:  # a failing part names itself rather than vanishing
-        out = f"[opus] Muse hook part {args.part} failed: {error.__class__.__name__}: {error}\n"
+        out = f"[house] Muse hook part {args.part} failed: {error.__class__.__name__}: {error}\n"
     sys.stdout.buffer.write(out.encode("utf-8"))
 
 

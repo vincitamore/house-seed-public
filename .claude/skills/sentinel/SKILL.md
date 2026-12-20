@@ -142,6 +142,14 @@ Granted by the operator per-watch ("resolve issues, keep a clean record"). Withi
   notify (verified channel) → wake the operator (only for: safety, data loss in
   progress, or mitigation that failed to hold).
 
+## Monitor vs. campaign separation, recap cadence & protective tightening
+
+Adapted from `NVIDIA/AutoFA` (`70980d4`, Apache-2.0 / CC-BY-4.0):
+
+- **Monitor vs. campaign separation:** stopping, pausing, or reattaching a sentinel watch changes supervision only; it never cancels, pauses, or restarts the underlying job or campaign being watched. Record explicit job-stop intent separately so a watch restart never revives stopped work.
+- **Substantive-only recap cadence:** during an active campaign watch, default to ~10-minute (600s) substantive progress recaps and message earlier only for real state transitions (completed milestone, blocker, mitigation/intervention, terminal outcome, or explicit status request). Poll timeouts, refreshed timestamps, routine counter increments, and healthy ticks in the same phase stay zero-noise silent; a wake is a cue to inspect, not automatically to notify, and silent technical acknowledgments never defer a due substantive recap.
+- **Protective admission tightening under degraded capacity:** when capacity, spend headroom, or infrastructure health degrades mid-watch (or tighter caps/reserves are queued), enforce the stricter admission limits immediately on new dispatches while in-flight work drains safely. Never charge infrastructure or capacity blocks as work stagnation, and never consume delivery reserves on new exploratory work.
+
 ## Succession
 
 Assume the session can die mid-watch. The watch's task file must always carry: what is

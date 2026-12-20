@@ -130,6 +130,14 @@ or diagnosing its search package. No recent falsification is a diagnostic, not a
 quota requiring invented kills. Persistent dead-basin work needs a changed method,
 not an ever-longer log.
 
+### Delivery reserves and protective tightening
+
+Adapted from `NVIDIA/AutoFA` (`70980d4`, Apache-2.0 / CC-BY-4.0):
+
+- **Delivery reserves (`delivery_reserve_seconds`, `delivery_reserve_usd`):** keep explicit wall-clock and spend headroom inside every bounded campaign cap so exploratory or discovery dispatches stop before exhausting the budget, preserving room to run final verification, write checkpoints, and land deliverables cleanly. Refuse new discovery work whenever `remaining <= delivery_reserve` or the observed `next_dispatch_estimate` exceeds `remaining - delivery_reserve`; finalization and delivery may spend inside the reserve up to the hard cap.
+- **Protective admission tightening:** when a tighter cap, earlier deadline, or larger reserve (under an unchanged or tighter cap) is queued while a step is in flight, apply the stricter limit immediately to new dispatch admission while the current step drains safely. Cap expansions, reserve shrinkages, or larger reserves paired with a larger cap wait for full boundary commit.
+- **Separate "stop monitoring" from "stop campaign":** detaching or pausing a watcher or supervising driver only suspends conversational check-ins and never cancels, pauses, or kills a healthy underlying long-running job. On a generic stop request, clarify whether to run final verification and deliver saved results before terminating, persist the chosen stop intent, and never let a restarted watcher revive stopped work.
+
 ## §4 · Continuity and resumption are separate contracts
 
 Read [compactification-survival](references/compactification-survival.md) when

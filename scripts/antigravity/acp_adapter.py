@@ -482,7 +482,7 @@ class Adapter:
         for option in result.get("configOptions") or []:
             if isinstance(option, dict) and option.get("id") == "mode":
                 option["currentValue"] = mode
-        rid = f"opus-acp-adapter-{len(self.own) + 1}-{sid}"
+        rid = f"house-acp-adapter-{len(self.own) + 1}-{sid}"
         self.own.add(rid)
         return {"jsonrpc": "2.0", "id": rid, "method": "session/set_mode", "params": {"sessionId": sid, "modeId": mode}}
 

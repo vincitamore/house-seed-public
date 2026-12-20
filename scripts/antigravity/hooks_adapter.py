@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Antigravity CLI (`agy`) lifecycle hooks for opus.
+"""Antigravity CLI (`agy`) lifecycle hooks for the house.
 
-The `opus-house` plugin (scripts/antigravity/plugins/opus-house/hooks.json)
+The `house` plugin (scripts/antigravity/plugins/house/hooks.json)
 calls this script for four agy hook events. It maps each agy payload onto the
 house hook scripts in scripts/hooks/ and translates their result into agy's
 output contract. The hooks fire in every agy mode: the terminal UI, `agy -p`,
@@ -46,8 +46,8 @@ after a `continue` the client receives only the model's next words). So under
 the ACP adapter, which sets HOUSE_AGY_ACP, a block also leaves a notice in the
 state directory, and the adapter draws it as a card.
 
-  python scripts/antigravity/hooks_adapter.py --event stop < payload.json
-  python scripts/antigravity/hooks_adapter.py --check
+  python3 scripts/antigravity/hooks_adapter.py --event stop < payload.json
+  python3 scripts/antigravity/hooks_adapter.py --check
 """
 
 from __future__ import annotations
@@ -292,7 +292,7 @@ def split_for_inject(text: str, cap: int = INJECT_CAP) -> list[str]:
 
 
 def wrap(surface: str, rel: str, body: str, part: str = "") -> str:
-    head = f'<session-context source="Antigravity SessionStart hook" org="opus" surface="{surface}"'
+    head = f'<session-context source="Antigravity SessionStart hook" org="house" surface="{surface}"'
     if rel:
         head += f' file="{rel}"'
     if part:
@@ -305,13 +305,16 @@ def system_step(text: str) -> dict:
 
 
 def normative_steps() -> list[dict]:
-    """The lattice and the Law, each whole (context/lex-domus.md, covenant clauses 6 and 10)."""
+    """The lattice (and the Law when present), each whole."""
     steps = []
     for surface, rel in SURFACES:
+        path = ORG / rel
+        if surface == "lex-domus" and not path.exists():
+            continue  # house planted with --no-law
         try:
-            text = (ORG / rel).read_text(encoding="utf-8").strip()
+            text = path.read_text(encoding="utf-8").strip()
         except OSError as error:
-            steps.append(system_step(f"[opus] {rel} could not be read ({error}). Read it now, before acting."))
+            steps.append(system_step(f"[house] {rel} could not be read ({error}). Read it now, before acting."))
             continue
         parts = split_for_inject(text)
         for i, part in enumerate(parts, 1):
@@ -524,7 +527,7 @@ def handle_pre_invocation(data: dict) -> dict:
         save_state(conv, state)
         if sections:
             steps.insert(0, system_step(
-                '<session-context source="Antigravity PreInvocation hook" org="opus">\n' + "\n\n".join(sections) + "\n</session-context>"
+                '<session-context source="Antigravity PreInvocation hook" org="house">\n' + "\n\n".join(sections) + "\n</session-context>"
             ))
     return {"injectSteps": steps} if steps else {}
 
@@ -677,6 +680,9 @@ def check() -> int:
         texts = [s["systemMessage"]["systemMessage"] for s in out.get("injectSteps", [])]
         expect("session-start: every system message fits the cap", texts and all(len(t.encode("utf-8")) <= INJECT_CAP for t in texts), [len(t.encode("utf-8")) for t in texts])
         for surface, rel in SURFACES:
+            if surface == "lex-domus" and not (ORG / rel).exists():
+                expect("session-start: absent lex-domus skipped cleanly", not any('surface="lex-domus"' in t for t in texts))
+                continue
             source = (ORG / rel).read_text(encoding="utf-8").strip()
             bodies = [re.sub(r"^<session-context[^>]*>\n|\n</session-context>$", "", t) for t in texts if f'surface="{surface}"' in t.split("\n", 1)[0]]
             joined = "".join(b if i == 0 else "\n" + b for i, b in enumerate(bodies)) if len(bodies) > 1 else "".join(bodies)
@@ -733,7 +739,8 @@ def check() -> int:
             fh.write(json.dumps({"type": "CHECKPOINT", "content": "# Resuming from a compaction"}, separators=(",", ":")) + "\n")
         out = handle_pre_invocation(p)
         texts = [s["systemMessage"]["systemMessage"] for s in out.get("injectSteps", [])]
-        expect("pre-invocation: compaction reloads the lattice and the Law", any('surface="principle-lattice"' in t for t in texts) and any('surface="lex-domus"' in t for t in texts), [t[:60] for t in texts])
+        has_lex = (ORG / "context/lex-domus.md").exists()
+        expect("pre-invocation: compaction reloads the lattice" + (" and the Law" if has_lex else ""), any('surface="principle-lattice"' in t for t in texts) and (any('surface="lex-domus"' in t for t in texts) if has_lex else True), [t[:60] for t in texts])
         expect("pre-invocation: reloaded once", handle_pre_invocation(p) == {})
 
         # outside the house every event is silent
@@ -741,7 +748,7 @@ def check() -> int:
         expect("outside the house: silent", dispatch("session-start", outside) == {})
 
     # the plugin's hooks point at this script, one handler per event it serves
-    manifest = json.loads((ORG / "scripts/antigravity/plugins/opus-house/hooks.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ORG / "scripts/antigravity/plugins/house/hooks.json").read_text(encoding="utf-8"))
     commands = json.dumps(manifest)
     for event in EVENTS:
         expect(f"plugin hooks.json calls --event {event}", f"--event {event}" in commands)

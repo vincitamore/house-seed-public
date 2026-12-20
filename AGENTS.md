@@ -1,6 +1,6 @@
 <!--
 GENERATED FILE: do not edit by hand.
-Canonical source: CLAUDE.md. Regenerate: python scripts/sync-agents-md.py (verify: --check)
+Canonical source: CLAUDE.md. Regenerate: python3 scripts/sync-agents-md.py (verify: --check)
 -->
 
 # Read this first: AGENTS.md is the house orientation for your harness
@@ -346,9 +346,9 @@ scripts/claude-code/install-seat.py [--check]` derives `~/.claude/hooks/`, the t
 wiring and the subagents; `bun scripts/link-agent-memory.ts` links `memory/claude-code/` in as its
 per-project memory.
 
-**Codex.** Reads `AGENTS.md`. `.codex/config.toml` registers qmd, and `.codex/hooks.json` loads the
-lattice and the Law through two commands that name this tree by absolute path (set once per seat;
-Codex asks to approve the hooks at the first interactive run).
+**Codex.** Reads `AGENTS.md`. `house-init.ts` fills `.codex/config.toml` (registering qmd) and
+`.codex/hooks.json` (loading the lattice, and the Law unless planted `--no-law`) with this tree's
+path and platform Python. Codex asks to approve the hooks at the first interactive run.
 
 **Cursor.** Reads this file natively (with third-party extensibility on) and the derived
 `.cursor/rules/`. `.cursor/hooks.json` runs the session and stop hooks, and `.cursorignore` keeps

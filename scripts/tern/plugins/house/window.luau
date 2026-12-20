@@ -1,4 +1,4 @@
--- window.luau — UI-side entry for the Opus House Tern plugin (`plugin.opus`).
+-- window.luau — UI-side entry for the House Tern plugin (`plugin.house`).
 -- Provides:
 --   1. Native Tern status-bar chrome (`tern.chrome.status`)
 --   2. Wikilink and org-path routing (`tern.route.link`, `tern.route.open`)
@@ -6,7 +6,7 @@
 --   4. Multi-agent `cx.agents` orchestration (live agent roster picker, split launcher, Concilium tab)
 --   5. Carly context provider & exports (`tern.carly`)
 
-local function resolve_opus_root(): string
+local function resolve_house_root(): string
 	local env_root = tern.getenv("OPUS_ROOT") or tern.getenv("HOUSE_ROOT")
 	if env_root and env_root ~= "" then
 		return (string.gsub(env_root, "\\", "/"))
@@ -24,12 +24,12 @@ local function resolve_opus_root(): string
 		end
 	end
 	if cfg and cfg ~= "" then
-		local link_file = (string.gsub(cfg, "\\", "/")) .. "/plugins/opus.path"
+		local link_file = (string.gsub(cfg, "\\", "/")) .. "/plugins/house.path"
 		if tern.fs.exists(link_file) then
 			local ok_r, raw = pcall(tern.fs.read, link_file, 4096)
 			if ok_r and raw then
 				local p = (string.gsub((string.gsub(raw, "[\r\n]+$", "")), "\\", "/"))
-				local root = string.match(p, "^(.+)/scripts/tern/plugins/opus/?$")
+				local root = string.match(p, "^(.+)/scripts/tern/plugins/house/?$")
 				if root and root ~= "" and tern.fs.exists(root .. "/CLAUDE.md") then
 					return root
 				end
@@ -39,12 +39,19 @@ local function resolve_opus_root(): string
 	return up
 end
 
-local OPUS_ROOT = resolve_opus_root()
+-- A kv store Tern cannot parse (seen 2026-11-26: the file all zero bytes) must not stop this script loading,
+-- or every command and key below goes with it. Each value here is a cache that the next refresh rewrites.
+local function kv_get(key: string): any
+	local ok, value = pcall(tern.kv.get, key)
+	return if ok then value else nil
+end
+
+local OPUS_ROOT = resolve_house_root()
 local SNAPSHOT_SCRIPT = OPUS_ROOT .. "/scripts/tern/vitrum-snapshot.mjs"
 
 local refresh_in_flight = false
 local last_refresh_ms = 0
-local cached_status_bar: any = tern.kv.get("status_bar")
+local cached_status_bar: any = kv_get("status_bar")
 
 local function refresh_house_snapshot(force: boolean?)
 	local now = tern.now()
@@ -62,7 +69,7 @@ local function refresh_house_snapshot(force: boolean?)
 			local ok, decoded = pcall(tern.json.decode, res.stdout)
 			if ok and type(decoded) == "table" and decoded.ok and type(decoded.statusBar) == "table" then
 				cached_status_bar = decoded.statusBar
-				tern.kv.set("status_bar", decoded.statusBar)
+				pcall(tern.kv.set, "status_bar", decoded.statusBar)
 				pcall(tern.chrome.refresh)
 			end
 		end
@@ -75,9 +82,9 @@ local function open_or_focus_vitrum(cx: WindowCx, tab_name: string?, how: How?):
 		target = "dashboard"
 	end
 	tern.kv.set("vitrum_target_tab", target)
-	-- Check if an `opus.vitrum` block is already open in this window
+	-- Check if an `house.vitrum` block is already open in this window
 	for _, p in ipairs(cx.session:panes()) do
-		if (p.block == "opus.vitrum" or p.block == "vitrum") and not p.parked then
+		if (p.block == "house.vitrum" or p.block == "vitrum") and not p.parked then
 			cx.layout:focus(p.pane)
 			pcall(function()
 				cx.session:event(p.pane, {
@@ -90,7 +97,7 @@ local function open_or_focus_vitrum(cx: WindowCx, tab_name: string?, how: How?):
 			return p.pane
 		end
 	end
-	return cx:new_block("opus.vitrum", { target }, how or "beside")
+	return cx:new_block("house.vitrum", { target }, how or "beside")
 end
 
 -- ============================================================================
@@ -223,9 +230,9 @@ end)
 
 tern.command({
 	id = "open_vitrum",
-	title = "Opus: Open Vitrum & Iris Dashboard",
+	title = "House: Open Vitrum & Iris Dashboard",
 	icon = "compass",
-	group = "Opus House",
+	group = "House",
 	keys = { "ctrl+alt+v" },
 	run = function(cx: WindowCx)
 		open_or_focus_vitrum(cx, "dashboard", "beside")
@@ -234,9 +241,9 @@ tern.command({
 
 tern.command({
 	id = "open_vitrum_tasks",
-	title = "Opus: Open Vitrum Tasks",
+	title = "House: Open Vitrum Tasks",
 	icon = "compass",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		open_or_focus_vitrum(cx, "tasks", "beside")
 	end,
@@ -244,9 +251,9 @@ tern.command({
 
 tern.command({
 	id = "open_vitrum_inbox",
-	title = "Opus: Open Vitrum Inbox Queue",
+	title = "House: Open Vitrum Inbox Queue",
 	icon = "inbox",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		open_or_focus_vitrum(cx, "inbox", "beside")
 	end,
@@ -254,9 +261,9 @@ tern.command({
 
 tern.command({
 	id = "open_vitrum_knowledge",
-	title = "Opus: Open Vitrum Knowledge Base",
+	title = "House: Open Vitrum Knowledge Base",
 	icon = "compass",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		open_or_focus_vitrum(cx, "knowledge", "beside")
 	end,
@@ -264,9 +271,9 @@ tern.command({
 
 tern.command({
 	id = "open_vitrum_graph",
-	title = "Opus: Open Vitrum Knowledge Graph & Vinculum",
+	title = "House: Open Vitrum Knowledge Graph & Vinculum",
 	icon = "compass",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		open_or_focus_vitrum(cx, "graph", "beside")
 	end,
@@ -274,9 +281,9 @@ tern.command({
 
 tern.command({
 	id = "open_vitrum_forge",
-	title = "Opus: Open Vitrum Forge & Dream Queue",
+	title = "House: Open Vitrum Forge & Dream Queue",
 	icon = "sparkles",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		open_or_focus_vitrum(cx, "forge", "beside")
 	end,
@@ -284,11 +291,11 @@ tern.command({
 
 tern.command({
 	id = "search_knowledge",
-	title = "Opus: Search & Open Knowledge Article...",
+	title = "House: Search & Open Knowledge Article...",
 	icon = "compass",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
-		local snap = tern.kv.get("vitrum_snapshot")
+		local snap = kv_get("vitrum_snapshot")
 		local items = (type(snap) == "table" and snap.knowledge and snap.knowledge.items) or {}
 		if #items == 0 then
 			cx:toast("info", "Snapshot not loaded yet; refreshing now...")
@@ -321,9 +328,9 @@ tern.command({
 
 tern.command({
 	id = "open_vitrum_iris",
-	title = "Opus: Open Iris Session Telemetry",
+	title = "House: Open Iris Session Telemetry",
 	icon = "eye",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		open_or_focus_vitrum(cx, "iris", "beside")
 	end,
@@ -331,9 +338,9 @@ tern.command({
 
 tern.command({
 	id = "open_vitrum_mercury",
-	title = "Opus: Open Vitrum Mercury & Reminders",
+	title = "House: Open Vitrum Mercury & Reminders",
 	icon = "sparkles",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		open_or_focus_vitrum(cx, "mercury", "beside")
 	end,
@@ -341,9 +348,9 @@ tern.command({
 
 tern.command({
 	id = "float_vitrum",
-	title = "Opus: Float Vitrum & Iris as Corner PiP",
+	title = "House: Float Vitrum & Iris as Corner PiP",
 	icon = "compass",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		local p = open_or_focus_vitrum(cx, "overview", "beside")
 		if p then
@@ -354,22 +361,22 @@ tern.command({
 
 tern.command({
 	id = "refresh_status",
-	title = "Opus: Refresh House Snapshot",
+	title = "House: Refresh House Snapshot",
 	icon = "redo",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		refresh_house_snapshot(true)
-		cx:toast("info", "Refreshing Opus House & Iris snapshot...")
+		cx:toast("info", "Refreshing House & Iris snapshot...")
 	end,
 })
 
 tern.command({
 	id = "open_task",
-	title = "Opus: Pick & Open Task...",
+	title = "House: Pick & Open Task...",
 	icon = "compass",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
-		local snap = tern.kv.get("vitrum_snapshot")
+		local snap = kv_get("vitrum_snapshot")
 		local items = (type(snap) == "table" and snap.tasks and snap.tasks.items) or {}
 		if #items == 0 then
 			cx:toast("info", "Snapshot not loaded yet; refreshing now...")
@@ -401,9 +408,9 @@ tern.command({
 
 tern.command({
 	id = "quick_capture",
-	title = "Opus: Quick Inbox Capture...",
+	title = "House: Quick Inbox Capture...",
 	icon = "inbox",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		cx:prompt({
 			placeholder = "Capture thought or note into inbox/captures/...",
@@ -420,7 +427,7 @@ tern.command({
 					refresh_house_snapshot(true)
 					if done_cx then
 						if res.status == 0 then
-							done_cx:toast("success", "Captured to Opus inbox", text)
+							done_cx:toast("success", "Captured to house inbox", text)
 						else
 							done_cx:toast("error", "Capture failed", res.stderr or res.stdout)
 						end
@@ -437,9 +444,9 @@ tern.command({
 
 tern.command({
 	id = "agent_roster",
-	title = "Opus: Inspect Live OMP Agents...",
+	title = "House: Inspect Live OMP Agents...",
 	icon = "users",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		local agents = cx.agents:list()
 		if #agents == 0 then
@@ -476,9 +483,9 @@ tern.command({
 
 tern.command({
 	id = "spawn_agent_split",
-	title = "Opus: Spawn OMP Agent in Split...",
+	title = "House: Spawn OMP Agent in Split...",
 	icon = "sparkles",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		cx:prompt({
 			placeholder = "Task prompt for new OMP agent split...",
@@ -506,9 +513,9 @@ tern.command({
 
 tern.command({
 	id = "spawn_concilium_tab",
-	title = "Opus: Open Concilium Workspace Tab (OMP + Vitrum)",
+	title = "House: Open Concilium Workspace Tab (OMP + Vitrum)",
 	icon = "users",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		local tab_id, err = cx.layout:tab({
 			name = "Concilium",
@@ -526,7 +533,7 @@ tern.command({
 				cwd = OPUS_ROOT,
 				launch = {
 					cwd = OPUS_ROOT,
-					block = "opus.vitrum",
+					block = "house.vitrum",
 					args = { "overview" },
 				},
 			},
@@ -541,13 +548,13 @@ tern.command({
 })
 
 local function launch_resident_tab(cx: WindowCx, slug: string, room_alias: string, model: string?, role: string?): (number?, any)
-	local norm_slug = (slug == "cube") and "slopcannon-dev" or slug
-	local norm_room = (room_alias == "cube") and "slopcannon-dev" or room_alias
+	local norm_slug = slug
+	local norm_room = room_alias
 	local has_model = type(model) == "string" and model ~= ""
 	local has_role = type(role) == "string" and role ~= ""
 	local cmd: string
 	local tab_label: string
-	if norm_slug == "slopcannon-dev" or tern.fs.exists(OPUS_ROOT .. "/residents/" .. norm_slug .. "/residents.json") then
+	if tern.fs.exists(OPUS_ROOT .. "/residents/" .. norm_slug .. "/residents.json") then
 		local r = has_role and tostring(role) or "orchestrator"
 		local pos = norm_slug .. "." .. r
 		cmd = string.format('node "%s/projects/agora/bin/agora.mjs" resident start %s --host none', OPUS_ROOT, pos)
@@ -593,50 +600,13 @@ local function launch_resident_tab(cx: WindowCx, slug: string, room_alias: strin
 	return tab_id, err
 end
 
--- Standing roster for `slopcannon-dev` (messenger in code, orchestrator/Opus, coding/Sonnet, review/Argon).
-local SLOPCANNON_RESIDENT_ITEMS: { PickItem } = {
-	{ label = "orchestrator/Opus", detail = "standing task queue & bar-applying assignment · slopcannon-dev", group = "standing", icon = "sparkles", role = "orchestrator", model = "opus" },
-	{ label = "coding/Sonnet", detail = "standing maker & triage · worktree per unit · slopcannon-dev", group = "standing", icon = "sparkles", role = "coding", model = "sonnet" },
-	{ label = "review/Argon", detail = "standing cross-lineage reviewer (gemini) · slopcannon-dev", group = "standing", icon = "sparkles", role = "review", model = "argon" },
-	{ label = "messenger/Code", detail = "supervision in code: clocks, notices, routing on slopcannon-dev", group = "standing", icon = "compass", role = "messenger", model = "" },
-	{ label = "coding/Opus", detail = "maker on Opus · slopcannon-dev", group = "variants", icon = "sparkles", role = "coding", model = "opus" },
-	{ label = "orchestrator/Sonnet", detail = "orchestrator on Sonnet · slopcannon-dev", group = "variants", icon = "sparkles", role = "orchestrator", model = "sonnet" },
-}
-
-tern.command({
-	id = "spawn_cube_resident_tab",
-	title = "Opus: Launch slopcannon-dev Resident (Role + Model)...",
-	icon = "sparkles",
-	group = "Opus House",
-	keys = { "ctrl+alt+r" },
-	run = function(cx: WindowCx)
-		cx:pick({
-			items = SLOPCANNON_RESIDENT_ITEMS,
-			placeholder = "slopcannon-dev resident: select role and model...",
-			icon = "sparkles",
-			action = "launch slopcannon-dev resident",
-		}):next(function(chosen, _err, inner_cx)
-			if not chosen or not inner_cx then
-				return
-			end
-			local tab_id, err = launch_resident_tab(inner_cx, "slopcannon-dev", "slopcannon-dev", tostring(chosen.model or ""), tostring(chosen.role))
-			if tab_id then
-				inner_cx:toast("success", "Opened " .. tostring(chosen.label))
-			else
-				inner_cx:toast("error", "Failed to open slopcannon-dev resident tab", tostring(err))
-			end
-		end)
-	end,
-})
-
 tern.command({
 	id = "spawn_resident_picker",
-	title = "Opus: Launch House Resident Tab (OMP + Agora)...",
+	title = "House: Launch House Resident Tab (OMP + Agora)...",
 	icon = "users",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		local res_items: { PickItem } = {
-			{ label = "slopcannon-dev · native (orchestrator/Opus)", detail = "SLOPCANNON development room resident (slopcannon-dev)", group = "primary", icon = "sparkles", slug = "slopcannon-dev", room = "slopcannon-dev", role = "orchestrator", model = "opus" },
 			{ label = "advisor · all rooms (--wake mine)", detail = "Second-opinion counsel & design arbitration", group = "house", icon = "compass", slug = "advisor", room = "house" },
 		}
 		cx:pick({
@@ -659,9 +629,9 @@ tern.command({
 
 tern.command({
 	id = "open_hermes_split",
-	title = "Opus: Open Hermes Agent (ACP-TSP) in Split",
+	title = "House: Open Hermes Agent (ACP-TSP) in Split",
 	icon = "sparkles",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		local target = cx.session:focused()
 		local pane_id: number?
@@ -686,9 +656,9 @@ tern.command({
 
 tern.command({
 	id = "spawn_hermes_split",
-	title = "Opus: Spawn Hermes Agent (ACP-TSP) in Split...",
+	title = "House: Spawn Hermes Agent (ACP-TSP) in Split...",
 	icon = "sparkles",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		cx:prompt({
 			placeholder = "Task prompt for Hermes (ACP-TSP) split...",
@@ -717,9 +687,9 @@ tern.command({
 
 tern.command({
 	id = "spawn_amore_split",
-	title = "Opus: Spawn Amore Build Agent in Split...",
+	title = "House: Spawn Amore Build Agent in Split...",
 	icon = "sparkles",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		cx:prompt({
 			placeholder = "Task prompt for Amore Build split...",
@@ -748,9 +718,9 @@ tern.command({
 
 tern.command({
 	id = "open_antigravity_split",
-	title = "Opus: Open Antigravity Agent (ACP-TSP) in Split",
+	title = "House: Open Antigravity Agent (ACP-TSP) in Split",
 	icon = "sparkles",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		local target = cx.session:focused()
 		local pane_id: number?
@@ -775,9 +745,9 @@ tern.command({
 
 tern.command({
 	id = "spawn_antigravity_split",
-	title = "Opus: Spawn Antigravity Agent (ACP-TSP) in Split...",
+	title = "House: Spawn Antigravity Agent (ACP-TSP) in Split...",
 	icon = "sparkles",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		cx:prompt({
 			placeholder = "Task prompt for Antigravity (ACP-TSP) split...",
@@ -806,9 +776,9 @@ tern.command({
 
 tern.command({
 	id = "harvest_agent_transcript",
-	title = "Opus: Copy OMP Agent Transcript to Clipboard...",
+	title = "House: Copy OMP Agent Transcript to Clipboard...",
 	icon = "clipboard",
-	group = "Opus House",
+	group = "House",
 	run = function(cx: WindowCx)
 		local agents = cx.agents:list()
 		if #agents == 0 then
@@ -859,7 +829,7 @@ tern.command({
 -- ============================================================================
 
 tern.carly.context(function(cx: WindowCx): string?
-	local sb = cached_status_bar or tern.kv.get("status_bar")
+	local sb = cached_status_bar or kv_get("status_bar")
 	local agents = cx.agents:list()
 	local working = 0
 	for _, a in ipairs(agents) do
@@ -868,10 +838,10 @@ tern.carly.context(function(cx: WindowCx): string?
 		end
 	end
 	if type(sb) ~= "table" then
-		return string.format("Opus House (%s): %d OMP agent panes (%d working).", OPUS_ROOT, #agents, working)
+		return string.format("House (%s): %d OMP agent panes (%d working).", OPUS_ROOT, #agents, working)
 	end
 	return string.format(
-		"Opus House (%s): Tasks %d active / %d blocked / %d review; Inbox %d open; Mercury %d proposals / %d dreams; Peers %d; Tern OMP panes %d (%d working).",
+		"House (%s): Tasks %d active / %d blocked / %d review; Inbox %d open; Mercury %d proposals / %d dreams; Peers %d; Tern OMP panes %d (%d working).",
 		OPUS_ROOT,
 		tonumber(sb.activeTasks) or 0,
 		tonumber(sb.blockedTasks) or 0,
@@ -889,10 +859,10 @@ tern.carly.export(
 	"house_status",
 	{
 		sig = "() -> { [string]: any }",
-		doc = "Returns the current Opus House status snapshot (tasks, inbox, reminders, mercury, peers, iris).",
+		doc = "Returns the current House status snapshot (tasks, inbox, reminders, mercury, peers, iris).",
 	},
 	function(cx: WindowCx, call: ExportCall)
-		local sb = cached_status_bar or tern.kv.get("status_bar")
+		local sb = cached_status_bar or kv_get("status_bar")
 		local agents = cx.agents:list()
 		call:reply({
 			status = sb,
@@ -918,7 +888,7 @@ tern.carly.export(
 	"dispatch_agent",
 	{
 		sig = "(prompt: string, how: string?) -> number",
-		doc = "Spawns an OMP agent pane in the Opus house with the given prompt (how: split | tab | replace_if_alone).",
+		doc = "Spawns an OMP agent pane in the house with the given prompt (how: split | tab | replace_if_alone).",
 	},
 	function(prompt: any, how: any, cx: WindowCx, call: ExportCall)
 		if type(prompt) ~= "string" or prompt == "" then
@@ -945,11 +915,11 @@ tern.carly.export(
 	"launch_resident",
 	{
 		sig = "(slug: string?, room: string?, model: string?, role: string?) -> number",
-		doc = "Opens a Tern split tab running the named OMP resident (default 'slopcannon-dev') beside its Agora room block; model is haiku|sonnet|opus|argon or a provider id, role is the resident's role (messenger|orchestrator|coding|review).",
+		doc = "Opens a Tern split tab running the named OMP resident (from residents/<slug>/) beside its Agora room block; model is haiku|sonnet|opus|argon or a provider id, role is the resident's role (messenger|orchestrator|coding|review).",
 	},
 	function(slug: any, room: any, model: any, role: any, cx: WindowCx, call: ExportCall)
-		local s = (type(slug) == "string" and slug ~= "") and slug or "slopcannon-dev"
-		local r = (type(room) == "string" and room ~= "") and room or ((s == "slopcannon-dev" or s == "cube") and "slopcannon-dev" or "house")
+		local s = (type(slug) == "string" and slug ~= "") and slug or "house"
+		local r = (type(room) == "string" and room ~= "") and room or s
 		local m = (type(model) == "string" and model ~= "") and model or nil
 		local rl = (type(role) == "string" and role ~= "") and role or nil
 		local tab_id, err = launch_resident_tab(cx, s, r, m, rl)
@@ -1003,10 +973,10 @@ local function bootstrap_window(cx: WindowCx?)
 	end)
 	refresh_house_snapshot(true)
 
-	-- Immediately re-render any already-open `opus.vitrum` panes in this window on plugin reload
+	-- Immediately re-render any already-open `house.vitrum` panes in this window on plugin reload
 	pcall(function()
 		for _, p in ipairs(cx.session:panes()) do
-			if (p.block == "opus.vitrum" or p.block == "vitrum") and not p.parked then
+			if (p.block == "house.vitrum" or p.block == "vitrum") and not p.parked then
 				cx.session:event(p.pane, {
 					ev = "action",
 					act = "mut",
@@ -1016,10 +986,10 @@ local function bootstrap_window(cx: WindowCx?)
 		end
 	end)
 
-	if tern.kv.get("run_vitrum_smoke") == true then
+	if kv_get("run_vitrum_smoke") == true then
 		tern.kv.set("run_vitrum_smoke", nil)
 		local ok, pane_id = pcall(function()
-			return cx:new_block("opus.vitrum", { "dashboard" }, "tab", { focus = false })
+			return cx:new_block("house.vitrum", { "dashboard" }, "tab", { focus = false })
 		end)
 		if ok and pane_id then
 			tern.timer(600, function(t_cx: WindowCx?)

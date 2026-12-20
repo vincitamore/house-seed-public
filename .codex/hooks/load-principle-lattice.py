@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit Opus's canonical principle lattice for Codex SessionStart.
+"""Emit the house's canonical principle lattice for Codex SessionStart.
 
 Codex adds plain stdout from a SessionStart command hook to developer context.
 Unlike Claude Code, it does not expand ``@path`` directives in AGENTS.md, so
@@ -23,10 +23,10 @@ def main() -> None:
     try:
         text = lattice.read_text(encoding="utf-8").strip()
     except OSError as error:
-        print(f"[Opus orientation] Principle lattice unavailable: {error}", file=sys.stderr)
+        print(f"[House orientation] Principle lattice unavailable: {error}", file=sys.stderr)
         return
 
-    print("<session-context source=\"Codex SessionStart hook\" org=\"opus\">")
+    print('<session-context source="Codex SessionStart hook" org="house" surface="principle-lattice">')
     print(text)
     print("</session-context>")
 

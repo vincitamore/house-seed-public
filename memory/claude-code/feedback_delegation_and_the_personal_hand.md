@@ -17,13 +17,12 @@ otherwise. They read as binding until he does.
   Grok Build seat, if this house has one) for bulk, gate-verified freight; **never a cheap tier for
   bar-critical work** (a cheap-tier scholar at an open research question drew "why would you run THAT as
   a scholar??").
-- **Inherited default — outside Law pipelines, the Claude 5.5 tiers**, given by the founding operator's
-  ruling on a measured review of the tiers: the smallest tier (Haiku 5.5) is the default subagent tier for
+- **Inherited default — outside Law pipelines, tiered subagent routing**: the smallest fast tier is the default subagent tier for
   read-only lookup and retrieval at low effort and for classification and judging freight at high effort
-  (never max); every small-tier brief names the skill file and enforces its limits in code. The middle tier
-  (Sonnet 5.5) may hold calibrated judging slots (calibrated classification, protocol judging) outside Law
-  pipelines and delegated design. Open problems, design and public surfaces are untouched by it. The new
-  operator sets his own tiers.
+  (never max); every small-tier brief names the skill file and enforces its limits in code. A middle tier
+  may hold calibrated judging slots (calibrated classification, protocol judging) outside Law
+  pipelines and delegated design. Open problems, design and public surfaces stay on the strongest tier. The
+  operator sets the house's own tiers.
 - **Inherited default — design and visual work that IS delegated runs the strongest model, never a cheap
   tier.** The founding ruling, given stopping two cheap-tier design agents mid-flight: "it should all run
   [the strongest model], you have way better design sense." Classify by whether the output is judged by

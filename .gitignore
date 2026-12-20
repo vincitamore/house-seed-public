@@ -21,8 +21,12 @@ __pycache__/
 forge/cron/log.jsonl
 forge/cron/locks/
 
-# Other harnesses' per-seat skill catalogs (links, recreated per seat)
-.agents/
+# Antigravity workspace manifests stay tracked; per-seat skill links and derived plugin agents stay ignored
+/.agents/*
+!/.agents/plugins.json
+!/.agents/skills.json
+*/**/.agents/
+scripts/antigravity/plugins/house/agents/
 
 # Projects are independent repositories cloned into projects/ and not tracked by the house.
 # Un-ignore a project by name only when it is intentionally tracked in this tree.

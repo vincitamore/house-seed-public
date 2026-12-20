@@ -30,6 +30,18 @@ brew install oven-sh/bun/bun
 npm install -g pnpm @tobilu/qmd
 ```
 
+Homebrew `python` puts the unversioned `python3` shim in its `libexec/bin` directory rather than
+`/opt/homebrew/bin`. Add it first on `PATH` in **both** `~/.zprofile` (login shells) and `~/.zshrc`
+(non-login hook and agent subprocesses) so every hook runs Homebrew Python instead of Apple's
+`/usr/bin/python3`:
+
+```sh
+PY_BIN="$(brew --prefix python)/libexec/bin"
+grep -qxF "export PATH=\"$PY_BIN:\$PATH\"" ~/.zprofile 2>/dev/null || echo "export PATH=\"$PY_BIN:\$PATH\"" >> ~/.zprofile
+grep -qxF "export PATH=\"$PY_BIN:\$PATH\"" ~/.zshrc 2>/dev/null || echo "export PATH=\"$PY_BIN:\$PATH\"" >> ~/.zshrc
+export PATH="$PY_BIN:$PATH"
+```
+
 **Windows** (PowerShell, as yourself, not as administrator):
 
 ```powershell
@@ -72,9 +84,9 @@ Windows).
   or `irm https://claude.ai/install.ps1 | iex` (Windows PowerShell). Then
   `python3 scripts/claude-code/install-seat.py` (hooks, theme, subagents) and
   `bun scripts/link-agent-memory.ts` (the memory store as its per-project memory).
-- **Codex**: open `.codex/hooks.json` and point its two commands at this tree: the absolute paths
-  of `.codex/hooks/load-principle-lattice.py` and `.codex/hooks/load-lex-domus.py`, run with
-  `python3` on macOS or Linux. Codex asks to approve the hooks at the first interactive run.
+- **Codex**: nothing extra to run. `house-init.ts` already filled `.codex/config.toml` and
+  `.codex/hooks.json` with this tree's absolute path and platform Python (and removed the Law hook
+  when planted `--no-law`). Codex asks to approve the hooks at the first interactive run.
 - **Cursor**: nothing to run. Turn on third-party extensibility so that it reads `CLAUDE.md`; the
   rules and hooks under `.cursor/` are already in the tree.
 - **Grok Build, Amore Build**: nothing to run. They read `.grok/rules/` and `.amore/rules/` from
@@ -86,10 +98,50 @@ Windows).
 - **OMP**: `bun install -g @oh-my-pi/pi-coding-agent`, then `python3 scripts/omp/install-seat.py`.
 - **Tern** (a terminal cockpit for these seats): `python3 scripts/tern/install-seat.py`.
 
-Then, whichever seats you chose:
+### 5. Install the org instrument (`regula` and `vitrum`)
+
+From the house root:
 
 ```sh
-bun scripts/cron/install.ts                          # nightly lint / sweep / index jobs
+(cd instruments/vitrum && pnpm install && cd packages/cli && bun link)
+regula help
+regula task list
+```
+
+`regula help` should list the org verbs and `regula task list` should return an empty list on a
+fresh house. Make sure `~/.bun/bin` is on your `PATH`. Bare `vitrum` opens the terminal dashboard
+(quit with `q`).
+
+### 6. Index the knowledge base (`qmd`) and install nightly jobs
+
+Register this house's collections with `qmd` (replace `<house>` with your house name):
+
+```sh
+qmd collection add knowledge --name <house>-knowledge --mask "**/*.md"
+qmd collection add tasks --name <house>-tasks --mask "**/*.md"
+qmd collection add inbox --name <house>-inbox --mask "**/*.md"
+qmd collection add context --name <house>-context --mask "**/*.md"
+qmd collection add forge --name <house>-forge --mask "**/*.md"
+```
+
+The first `qmd embed` downloads ~2 GB of local embedding and rerank models and takes several
+minutes. On macOS and Linux, start it detached so exiting a harness session does not kill the embed
+mid-flight:
+
+```sh
+mkdir -p .tmp
+nohup qmd embed > .tmp/qmd-embed.log 2>&1 & disown
+```
+
+On Windows PowerShell, run `qmd embed` in a separate terminal window. Check progress with
+`qmd status`.
+
+Then install the nightly lint, sweep and index jobs for your OS scheduler (`launchd` on macOS, Task
+Scheduler on Windows, `systemd` user timers or `crontab` on Linux):
+
+```sh
+bun scripts/cron/install.ts
+bun scripts/cron/install.ts --check
 ```
 
 Open the tree in your harness and start a session.

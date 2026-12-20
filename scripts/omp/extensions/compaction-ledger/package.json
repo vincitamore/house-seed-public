@@ -1,0 +1,11 @@
+{
+  "name": "compaction-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bipartite compaction ledger (M1-M3) and on-demand verbatim recall tool for OMP",
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

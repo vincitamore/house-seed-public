@@ -1,12 +1,12 @@
 ---
-description: Opus principle lattice — normative judgment lens (always apply)
+description: Principle lattice — normative judgment lens (always apply)
 alwaysApply: true
 ---
 
 <!--
 GENERATED FILE — do not edit by hand.
 Canonical source: context/principle-lattice.md
-Regenerate: python scripts/sync-cursor-orientation-rules.py
+Regenerate: python3 scripts/sync-cursor-orientation-rules.py
 Loaded by Cursor as a project rule (.cursor/rules/) at session start.
 -->
 

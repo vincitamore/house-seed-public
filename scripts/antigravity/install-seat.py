@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Install (or check) the opus Antigravity CLI (`agy`) seat on ANY chassis.
+"""Install (or check) the house Antigravity CLI (`agy`) seat on ANY chassis.
 
 The house rides agy through one workspace plugin, declared in the tracked
-`.agents/plugins.json`: `scripts/antigravity/plugins/opus-house/` (the hooks
+`.agents/plugins.json`: `scripts/antigravity/plugins/house/` (the hooks
 into `hooks_adapter.py`, the house MCP servers). The house skills are declared
 in the tracked `.agents/skills.json`, which names `.claude/skills` itself: agy
 does not follow the directory junctions in `.agents/skills/` (measured on
@@ -23,7 +23,7 @@ This script owns what is per seat or derived:
 The Tern registration of the ACP adapter (`tern acp antigravity`) belongs to
 `scripts/tern/install-seat.py`.
 
-Usage:  python scripts/antigravity/install-seat.py [--check]
+Usage:  python3 scripts/antigravity/install-seat.py [--check]
 Exit 1 from --check means the live seat lags the tree.
 """
 import json
@@ -32,16 +32,16 @@ import re
 import shutil
 import sys
 
-OPUS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HOUSE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WIN = os.name == "nt"
-PLUGIN_DIR = os.path.join(OPUS, "scripts", "antigravity", "plugins", "opus-house")
-PLUGINS_JSON = os.path.join(OPUS, ".agents", "plugins.json")
+PLUGIN_DIR = os.path.join(HOUSE, "scripts", "antigravity", "plugins", "house")
+PLUGINS_JSON = os.path.join(HOUSE, ".agents", "plugins.json")
 PLUGINS_ENTRY = "scripts/antigravity/plugins"
-SKILLS_JSON = os.path.join(OPUS, ".agents", "skills.json")
+SKILLS_JSON = os.path.join(HOUSE, ".agents", "skills.json")
 SKILLS_ENTRY = ".claude/skills"
-SKILLS_DIR = os.path.join(OPUS, ".claude", "skills")
+SKILLS_DIR = os.path.join(HOUSE, ".claude", "skills")
 GLOBAL_SKILLS_JSON = os.path.join(os.path.expanduser("~"), ".gemini", "config", "skills.json")
-CC_AGENTS_DIR = os.path.join(OPUS, "scripts", "claude-code", "agents")
+CC_AGENTS_DIR = os.path.join(HOUSE, "scripts", "claude-code", "agents")
 AGY_HOME = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-cli")
 
 # Claude Code tool grants -> agy's native tools (agy's own migration guide, the
@@ -167,7 +167,7 @@ def check_or_install_entry(path_json: str, entry: str, check: bool):
 def outside_skill_entries() -> list[dict]:
     """One entry per directory outside this repository that a house skill links to. agy takes an
     absolute path there; it does not expand `~` on Windows."""
-    root = os.path.normcase(os.path.realpath(OPUS))
+    root = os.path.normcase(os.path.realpath(HOUSE))
     by_parent: dict[str, list[str]] = {}
     if os.path.isdir(SKILLS_DIR):
         for name in sorted(os.listdir(SKILLS_DIR)):
@@ -208,7 +208,7 @@ def check_or_install_mcp_config(check: bool):
     """The plugin names the servers of the root .mcp.json, each started through mcp.mjs."""
     dst = os.path.join(PLUGIN_DIR, "mcp_config.json")
     try:
-        servers = list((json.loads(read_text(os.path.join(OPUS, ".mcp.json"))).get("mcpServers") or {}).keys())
+        servers = list((json.loads(read_text(os.path.join(HOUSE, ".mcp.json"))).get("mcpServers") or {}).keys())
     except (OSError, ValueError):
         return "NO-.mcp.json", dst
     wanted = {"mcpServers": {name: {"command": "node", "args": ["mcp.mjs", name]} for name in servers}}
@@ -233,19 +233,19 @@ def check_or_install_trust(check: bool):
         except ValueError:
             return "INVALID-JSON", path
     trusted = data.get("trustedWorkspaces") if isinstance(data.get("trustedWorkspaces"), list) else []
-    here = os.path.normcase(os.path.realpath(OPUS))
+    here = os.path.normcase(os.path.realpath(HOUSE))
     if any(isinstance(t, str) and os.path.normcase(os.path.realpath(t)) == here for t in trusted):
         return "ok", path
     if check:
         return "UNTRUSTED", path
-    data["trustedWorkspaces"] = trusted + [OPUS]
+    data["trustedWorkspaces"] = trusted + [HOUSE]
     write_text(path, json.dumps(data, indent=2) + "\n")
     return "updated", path
 
 
 def check_python():
-    """The hook commands run `python ... || python3 ...`; one of the two has to start."""
-    for name in ("python", "python3"):
+    """The hook commands run `python3 ... || python ...`; one of the two has to start."""
+    for name in (("python", "python3") if WIN else ("python3", "python")):
         found = shutil.which(name)
         # the Windows Store alias answers to `python3` and starts nothing
         if found and "WindowsApps" not in found:

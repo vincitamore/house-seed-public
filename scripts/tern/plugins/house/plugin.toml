@@ -1,8 +1,8 @@
 schema = 1
-id = "opus"
-name = "Opus House"
+id = "house"
+name = "House"
 version = "0.1.0"
-description = "Opus house status chrome, Regula command lenses, the Vitrum + Iris native TSP block, wikilink routing, and cx.agents orchestration (the Agora pane is the agora plugin's)"
+description = "House status chrome, Regula command lenses, the Vitrum + Iris native TSP block, wikilink routing, and cx.agents orchestration (the Agora pane is the agora plugin's)"
 icon = "compass"
 host = "host.luau"
 window = "window.luau"

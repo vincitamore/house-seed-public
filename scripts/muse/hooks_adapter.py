@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Muse Code Stop and PostToolUse adapter for opus.
+"""Muse Code Stop and PostToolUse adapter for the house.
 
 Maps a Muse hook payload onto the payload the house hook scripts expect,
 runs the house script, and translates its result into Muse's output contract:
@@ -19,8 +19,8 @@ shape. Field names are therefore accepted under their plausible spellings
 (snake_case and camelCase, house and Muse tool names), and any payload that
 cannot be mapped with confidence degrades to silence.
 
-  python scripts/muse/hooks_adapter.py --event stop < payload.json
-  python scripts/muse/hooks_adapter.py --check   # run the fixtures
+  python3 scripts/muse/hooks_adapter.py --event stop < payload.json
+  python3 scripts/muse/hooks_adapter.py --check   # run the fixtures
 """
 
 from __future__ import annotations

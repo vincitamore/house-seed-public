@@ -1,5 +1,5 @@
 /* ============================================================================
- * Opus House — Elevated GPU Surface Styles for `opus.vitrum` & Regula Lenses,
+ * House - Elevated GPU Surface Styles for `house.vitrum` & Regula Lenses,
  * and, at the foot of the file, the permission sheet of an ACP agent.
  * Uses Tern's native theme tokens (--t1..--t4, --l1..--l4, --accent, --ok,
  * --warn, --bad, --sf-info, --card, --well, --sans, --mono).
@@ -422,4 +422,93 @@
 }
 .sf-overlay[data-role='omp.overlay.permission'] .sf-code .sf-lt {
   overflow-wrap: anywhere;
+}
+
+/* Responsive bottom widgetbar guards for narrow splits and mobile portrait viewports.
+ * Desktop (>= 1181px, including 1920px HDMI-A-2) stays visually unchanged.
+ * Uses only Tern CSS engine supported syntax (@media (max-width: Npx) and + combinator). */
+#widgetbar .wg[data-widget='cwd'],
+#widgetbar .wg[data-widget='git'],
+#widgetbar .wg[data-widget='run'],
+#widgetbar .wg[data-widget='status'] {
+  overflow: hidden;
+}
+
+@media (max-width: 1180px) {
+  #widgetbar .wg-row {
+    gap: 10px;
+  }
+
+  #widgetbar .wg[data-widget='status'] {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  #widgetbar .wg[data-widget='lines'] {
+    display: none;
+  }
+
+  #widgetbar .wg-seg[data-plugin='opus'] + .wg-seg[data-plugin='opus'] {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  #widgetbar {
+    padding: 0 8px;
+  }
+
+  #widgetbar .wg-row {
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  #widgetbar .wg[data-widget='cwd'] .wg-cwd-head {
+    display: none;
+  }
+
+  #widgetbar .wg[data-widget='git'] {
+    flex: 0 0 auto;
+  }
+
+  #widgetbar .wg[data-widget='run'],
+  #widgetbar .wg[data-widget='lines'],
+  #widgetbar .wg[data-widget='size'] .wg-size-map {
+    display: none;
+  }
+
+  #widgetbar .wg[data-widget='status'] .wg-status-text {
+    max-width: 110px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 600px) {
+  #tabbar .tn-up {
+    display: none;
+  }
+
+  #widgetbar .wg-row {
+    gap: 6px;
+  }
+
+  #widgetbar .wg[data-widget='size'],
+  #widgetbar .wg[data-widget='status'] .wg-seg[data-plugin='opus'] {
+    display: none;
+  }
+
+  #widgetbar .wg[data-widget='git'] .wg-git-br {
+    max-width: 56px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #widgetbar .wg[data-widget='status'] .wg-status-text {
+    max-width: 96px;
+  }
 }

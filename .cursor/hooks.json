@@ -3,13 +3,13 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "python .cursor/hooks/session-start-orient.py",
+        "command": "python3 .cursor/hooks/session-start-orient.py || python .cursor/hooks/session-start-orient.py",
         "timeout": 15
       }
     ],
     "stop": [
       {
-        "command": "python .cursor/hooks/stop-maintenance-check.py",
+        "command": "python3 .cursor/hooks/stop-maintenance-check.py || python .cursor/hooks/stop-maintenance-check.py",
         "timeout": 10,
         "loop_limit": null
       }

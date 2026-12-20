@@ -1,0 +1,15 @@
+schema = 1
+id = "agy-swarm"
+name = "Antigravity Swarm"
+version = "0.1.0"
+description = "Live Antigravity /swarm monitor: Overview (goal, threads, roster, screenshots), live Board feed, Worker transcript tail, and swarm switcher."
+icon = "layers"
+host = "host.luau"
+window = "window.luau"
+styles = ["style.css"]
+
+[[blocks]]
+id = "board"
+title = "Swarm"
+icon = "layers"
+palette = true

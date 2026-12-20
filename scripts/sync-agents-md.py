@@ -17,7 +17,7 @@ inline-the-normative-defer-the-referential:
 
   - a fixed preface for the harnesses that read AGENTS.md;
   - CLAUDE.md verbatim, except that each `@path` import line becomes a note
-    (each harness pushes the imported file itself: Muse through the opus-house
+    (each harness pushes the imported file itself: Muse through the house
     plugin, Codex through .codex/hooks, Antigravity through .agents/plugins.json), and each
     section named in DEFERRED becomes a one-line pointer with its read trigger.
 
@@ -29,8 +29,8 @@ Regenerate after editing CLAUDE.md; --check exits 1 on drift, a missing file,
 a deferred heading that no longer exists, or output over BYTE_CAP.
 
 Usage:
-  python scripts/sync-agents-md.py
-  python scripts/sync-agents-md.py --check
+  python3 scripts/sync-agents-md.py
+  python3 scripts/sync-agents-md.py --check
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ DEFERRED = {
 PREFACE = """\
 <!--
 GENERATED FILE: do not edit by hand.
-Canonical source: CLAUDE.md. Regenerate: python scripts/sync-agents-md.py (verify: --check)
+Canonical source: CLAUDE.md. Regenerate: python3 scripts/sync-agents-md.py (verify: --check)
 -->
 
 # Read this first: AGENTS.md is the house orientation for your harness

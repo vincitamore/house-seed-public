@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Install (or check) the opus Tern seat surfaces on ANY chassis.
+"""Install (or check) the house Tern seat surfaces on ANY chassis.
 
-Ensures the `opus` Luau plugin (`scripts/tern/plugins/opus/`) and the `agora` plugin (the Agora
-pane, canonical in the agora checkout at `projects/agora/plugins/tern/agora/`) are linked into
-Tern's plugins directory (`tern plugin dir`), `settings.json` enables `status_bar: true` so the
-Opus status-bar chrome shows, and `hermes` (`hermes-acp`), `amore-build` (`amore agent stdio`)
+Ensures the `house` Luau plugin (`scripts/tern/plugins/house/`), the `agy-swarm` plugin
+(`scripts/tern/plugins/agy-swarm/`), and (when `projects/agora` is cloned) the `agora` plugin
+(`projects/agora/plugins/tern/agora/`) are linked into Tern's plugins directory
+(`tern plugin dir`), `settings.json` enables `status_bar: true` so the house status-bar chrome shows, and `hermes` (`hermes-acp`), `amore-build` (`amore agent stdio`)
 and `antigravity` (`agy acp` behind `scripts/antigravity/acp_adapter.py`) are registered in
 `settings.json` (`agents.custom` + `agents.own_tools`) for native ACP-to-TSP sessions
 (`tern acp hermes` / `tern acp amore-build` / `tern acp antigravity`).
 
-Usage:  python scripts/tern/install-seat.py [--check]
+Usage:  python3 scripts/tern/install-seat.py [--check]
 Exit 1 from --check means the live seat lags the tree.
 """
 import json
@@ -18,10 +18,11 @@ import shutil
 import subprocess
 import sys
 
-OPUS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HOUSE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PLUGINS = (
-    ("opus", os.path.join(OPUS, "scripts", "tern", "plugins", "opus")),
-    ("agora", os.path.join(OPUS, "projects", "agora", "plugins", "tern", "agora")),
+    ("house", os.path.join(HOUSE, "scripts", "tern", "plugins", "house")),
+    ("agy-swarm", os.path.join(HOUSE, "scripts", "tern", "plugins", "agy-swarm")),
+    ("agora", os.path.join(HOUSE, "projects", "agora", "plugins", "tern", "agora")),  # optional
 )
 WIN = os.name == "nt"
 
@@ -60,6 +61,8 @@ def check_or_install_plugin_link(cfg_dir: str, tern_bin: str | None, plugin_id: 
     plugins_dir = os.path.join(cfg_dir, "plugins")
     link_file = os.path.join(plugins_dir, f"{plugin_id}.path")
     if not os.path.isfile(os.path.join(src, "plugin.toml")):
+        if plugin_id == "agora":
+            return "ok (agora not cloned; skipped)", link_file
         return f"MISSING-SOURCE ({src})", link_file
     expected = os.path.normcase(os.path.realpath(src))
 
@@ -130,7 +133,7 @@ def find_agy_bin() -> str | None:
 
 def find_system_python() -> str:
     """The seat's own Python, the same whichever interpreter runs this installer (so --check is stable)."""
-    for name in ("python", "python3"):
+    for name in (("python", "python3") if WIN else ("python3", "python")):
         found = shutil.which(name)
         # the Windows Store alias answers to `python3` and starts nothing
         if found and "WindowsApps" not in found:
@@ -143,7 +146,7 @@ def desired_custom_agents() -> list[dict]:
     out: list[dict] = []
     hermes_acp = find_hermes_acp_bin()
     if hermes_acp:
-        wrapper = os.path.join(OPUS, "scripts", "tern", "hermes-acp-wrapper.py")
+        wrapper = os.path.join(HOUSE, "scripts", "tern", "hermes-acp-wrapper.py")
         out.append({
             "id": "hermes",
             "name": "Hermes",
@@ -163,7 +166,7 @@ def desired_custom_agents() -> list[dict]:
             "id": "antigravity",
             "name": "Antigravity",
             "command": find_system_python(),
-            "args": ["-I", os.path.join(OPUS, "scripts", "antigravity", "acp_adapter.py")],
+            "args": ["-I", os.path.join(HOUSE, "scripts", "antigravity", "acp_adapter.py")],
         })
     return out
 

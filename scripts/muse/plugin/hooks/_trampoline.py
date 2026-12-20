@@ -1,8 +1,8 @@
-"""Shared trampoline for the opus-house Muse hooks.
+"""Shared trampoline for the house Muse hooks.
 
 Muse installs a plugin by copying it into its cache, so logic kept here would
 drift from the tree. Each hook file is named for its part and only calls run();
-this finds the opus root and hands over to a canonical script in the tree,
+this finds the house root and hands over to a canonical script in the tree,
 whose stdout is the hook output. SessionStart parts go to
 scripts/muse/session_start.py --part <name>; the stop and post-tool-use
 parts go to scripts/muse/hooks_adapter.py --event <name>.
@@ -35,7 +35,7 @@ def run(hook_file: str) -> None:
         payload = {}
     root = _org_root(payload if isinstance(payload, dict) else {})
     if root is None:
-        sys.exit(0)  # not inside opus: contribute nothing
+        sys.exit(0)  # not inside a house: contribute nothing
     if part in ("stop", "post-tool-use"):
         script = root / "scripts" / "muse" / "hooks_adapter.py"
         argv = [sys.executable, str(script), "--event", part]

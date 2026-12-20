@@ -22,7 +22,7 @@ changes under updates. Measure it per harness; never assume it from the directiv
 | OMP 18.12.2 | **yes** | the import (the `session-orient` extension no longer inlines it for opus) | measured 2026-10-19, below |
 | Codex | no | `.codex/hooks/load-principle-lattice.py` at SessionStart | the hook exists for this reason |
 | Cursor | no | `.cursor/rules/principle-lattice.mdc` (synced) | CLAUDE.md § Cursor |
-| Muse | no; reads `AGENTS.md`, which defers to pointers | the `opus-house` plugin's SessionStart hooks | CLAUDE.md § Muse |
+| Muse | no; reads `AGENTS.md`, which defers to pointers | the `house` plugin's SessionStart hooks | CLAUDE.md § Muse |
 
 **The OMP measurement (2026-10-19, a Windows seat, OMP 18.12.2, Haiku 5.5, headless one-turn runs).** With
 `--no-extensions --no-skills --no-rules`, so `session-orient` cannot be the source, the first

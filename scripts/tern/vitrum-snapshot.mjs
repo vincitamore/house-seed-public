@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * vitrum-snapshot.mjs — Full 8-member Vitrum + Iris engine for the Tern `opus` plugin.
+ * vitrum-snapshot.mjs — Full 8-member Vitrum + Iris engine for the Tern `house` plugin.
  *
  * Maintains an mtime-keyed incremental index cache in
- * `%LOCALAPPDATA%/Tern/plugin-data/opus/index-cache.json` (~50-80ms warm) over:
+ * `%LOCALAPPDATA%/Tern/plugin-data/house/index-cache.json` (~50-80ms warm) over:
  *   - All org markdown documents (`tasks/`, `inbox/`, `knowledge/`, `reminders/`,
  *     `forge/`, `context/`, `CLAUDE.md`) with 6-step wikilink + backlink resolution
  *   - `graph/edges.jsonl` (Vinculum typed semantic edges) + `graph/candidates.jsonl`
  *   - `forge/` reconstructed pipelines, dream manifests, light dreams, proposals, recipes
- *   - `~/.omp/agent/sessions/-Documents-opus/*.jsonl` (Iris session telemetry,
+ *   - `~/.omp/agent/sessions/-<house-slug>/*.jsonl` (Iris session telemetry,
  *     Speculum programmatic probes, and per-session Turn Microscope)
  *   - `~/.house/coord/presence/` + `tern inspect --json` live pane status
  *
@@ -28,7 +28,7 @@ const LOCAL_TERN_DATA = path.join(
   process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local"),
   "Tern",
   "plugin-data",
-  "opus",
+  "house",
 );
 const CACHE_PATH = path.join(LOCAL_TERN_DATA, "index-cache.json");
 

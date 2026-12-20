@@ -39,7 +39,7 @@ Three **named sampling spaces**, one pick primitive. Do not blend them into a de
 | **Compute / kernels / systems** | `lenses-compute/` | `--space compute` (or `--catalog .claude/skills/sortes/lenses-compute`) — roofline, memory hierarchy, layout, fusion, scheduling, and hardware-native optimization moves (12 lenses, admitted for `/okc` and systems performance work) |
 **Review catalog** (`lenses/*.md`) — each a short file: what it looks for + the questions that fire it. A couple dozen, code-review-oriented (error-paths, trust-boundaries, concurrency-interleaving, boundary-values, reversibility, negative-space, structural-correctness, access-control, …); the live list is `ls lenses/`, never enumerated here (it drifts). Two lenses foreground named house doctrine as a directed review move (the consuming subagent has the lattice loaded but won't fire a given glyph as a concrete search step unprompted): `negative-space` is the periodic-grid discipline — lay out the operations × cases grid, read each empty cell as a prediction; `structural-correctness` and `observability` are ≡ and ∮ reduced to defect-finding questions.
 
-**Ideation catalog** (`lenses-ideation/*.md`) — research/discovery primitives (construct-the-missing, prior-scope, false-closure, work-backward, random-model-first, solved-analogue, change-the-engine, …); live list is `ls lenses-ideation/`. Consumed by [[skill://prokope]] on multi-arm research waves. Same admission filter; do not dump ideation bodies into `lenses/` (dilutes review draw mass, pollutes both domains). Note: the opus `pick.ts` keeps default `--n 3` for all catalogs — pass `--n` explicitly for wider ideation draws (the aether copy defaults its ideation catalog to 7; the copies are house-local, divergence by design).
+**Ideation catalog** (`lenses-ideation/*.md`) — research/discovery primitives (construct-the-missing, prior-scope, false-closure, work-backward, random-model-first, solved-analogue, change-the-engine, …); live list is `ls lenses-ideation/`. Consumed by [[skill://prokope]] on multi-arm research waves. Same admission filter; do not dump ideation bodies into `lenses/` (dilutes review draw mass, pollutes both domains). Note: this house's `pick.ts` keeps default `--n 3` for all catalogs — pass `--n` explicitly for wider ideation draws (pass `--n` explicitly for wider ideation draws).
 
 **Compute catalog** (`lenses-compute/*.md`) — systems, compiler, serving, and GPU kernel optimization primitives (roofline-regime-split, hoist-across-the-horizon, eliminate-the-round-trip, single-launch-coordination, data-layout-inversion, algebraic-commutation, compact-the-active-support, hardware-native-atom, amortize-the-metadata, occupancy-vs-register-trade, speculative-fast-path, kill-the-phantom-work); live list is `ls lenses-compute/`. Consumed by systems performance waves where `lenses-ideation/`'s proof-oriented moves (`positivity-certificate`, `formal-statement-first`) skew toward theorem-proving rather than physical execution.
 
@@ -53,11 +53,23 @@ bun bin/pick.ts --n 5        # bigger draw
 bun bin/pick.ts --print      # names only
 bun bin/pick.ts --json       # ok-first envelope, for a workflow to consume
 bun bin/pick.ts --seed 42    # deterministic, no mtime side-effect (tests/repro)
+bun bin/pick.ts --dry-run    # read-only draw (skip mtime touch)
+bun bin/pick.ts --ssot round-1  # String Seed of Thought (arXiv:2510.21150) SHA-256 seed + round-start cue
+bun bin/pick.ts --domain coding # domain-gated filter: coding | creative | ops | research | general
 bun bin/pick.ts --space compute  # review | ideation | compute
 bun bin/pick.ts --catalog DIR    # explicit catalog path override
 ```
 
 **Cooldown:** each non-seeded draw touches its picked files; a 1-hour half-life weights against re-drawing them, so a multi-draw session rotates across the catalog on its own. A fresh git checkout resets everyone's mtime uniformly → degrades to pure-random, which is the floor, not a failure.
+
+
+### SSoT round-start pivot, domain gating & 0.72 Jaccard duplicate check
+
+Adapted from `NVIDIA/AutoFA` (`70980d4`, Apache-2.0 / CC-BY-4.0) and `arXiv:2510.21150`:
+
+- **String Seed of Thought (`--ssot <seed-or-round>`):** emits a deterministic task-irrelevant 64-char SHA-256 hex string plus a short round-start prompt cue (and skips mtime writes). Use once at the start of a round to pick an evidence-backed investigation pivot; never rerun per candidate, never invent derivations, and never weaken the review bar.
+- **Domain-gated filtering (`--domain <coding|creative|ops|research|general>`):** prevents domain-specific priors (such as coding test-suite lenses) from misfiring on creative, ops, or research runs. Lenses may declare `domains:` in YAML frontmatter or `<!-- domains: ... -->`; untagged lenses use the picker's built-in domain map, and `general` admits only domain-neutral lenses. Default behavior without `--domain` is unchanged.
+- **Near-duplicate hypothesis check (`Jaccard >= 0.72`):** before recording a fresh round hypothesis or failure mode, compare lowercased alphanumeric token sets (`len > 2`, minimum 4 tokens) against prior entries; `Jaccard >= 0.72` warns of a renamed twin so consumers deepen or repair the existing path instead of relabeling it.
 
 ## §3 — The trail contract (non-negotiable for consumers)
 

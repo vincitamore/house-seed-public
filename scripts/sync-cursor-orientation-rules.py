@@ -29,16 +29,21 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-MDC_HEADER = """\
+LATTICE_DESC = (
+    "Principle lattice — normative judgment lens (always apply)"
+)
+_REGEN_PY = "python3"
+
+MDC_HEADER = f"""\
 ---
-description: Opus principle lattice — normative judgment lens (always apply)
+description: {LATTICE_DESC}
 alwaysApply: true
 ---
 
 <!--
 GENERATED FILE — do not edit by hand.
 Canonical source: context/principle-lattice.md
-Regenerate: python scripts/sync-cursor-orientation-rules.py
+Regenerate: {_REGEN_PY} scripts/sync-cursor-orientation-rules.py
 Loaded by Cursor as a project rule (.cursor/rules/) at session start.
 -->
 
@@ -178,9 +183,16 @@ def sync(org_root: Path) -> dict:
     lattice_text, lattice_meta = build_lattice_mdc(org_root)
     lattice_path = rules_dir / "principle-lattice.mdc"
     changed = write_if_changed(lattice_path, lattice_text)
-    lex_text, lex_words = build_lex_mdc(org_root)
-    lex_changed = write_if_changed(rules_dir / "lex-domus.mdc", lex_text)
-    print(f".cursor/rules/lex-domus.mdc: {'updated' if lex_changed else 'unchanged'} ({lex_words} words of {LEX_WORD_CAP})")
+    lex_target = rules_dir / "lex-domus.mdc"
+    if (org_root / "context" / "lex-domus.md").exists():
+        lex_text, lex_words = build_lex_mdc(org_root)
+        lex_changed = write_if_changed(lex_target, lex_text)
+        print(f".cursor/rules/lex-domus.mdc: {'updated' if lex_changed else 'unchanged'} ({lex_words} words of {LEX_WORD_CAP})")
+    elif lex_target.exists():
+        lex_target.unlink()
+        print(".cursor/rules/lex-domus.mdc: removed (no context/lex-domus.md)")
+    else:
+        print(".cursor/rules/lex-domus.mdc: skipped (no context/lex-domus.md)")
     ig_changed = ensure_root_agents_ignore(org_root)
     print(f".cursorignore: {'updated' if ig_changed else 'unchanged'} (/AGENTS.md suppressed)")
     return {
@@ -193,13 +205,17 @@ def sync(org_root: Path) -> dict:
 def check(org_root: Path) -> int:
     rules_dir = org_root / ".cursor" / "rules"
     expected, _ = build_lattice_mdc(org_root)
-    try:
-        lex_expected, _ = build_lex_mdc(org_root)
-    except RuntimeError as err:
-        print(str(err), file=sys.stderr)
-        return 1
+    has_lex = (org_root / "context" / "lex-domus.md").exists()
+    pairs: list[tuple[Path, str]] = [(rules_dir / "principle-lattice.mdc", expected)]
+    if has_lex:
+        try:
+            lex_expected, _ = build_lex_mdc(org_root)
+        except RuntimeError as err:
+            print(str(err), file=sys.stderr)
+            return 1
+        pairs.append((rules_dir / "lex-domus.mdc", lex_expected))
     ok = True
-    for path, exp in ((rules_dir / "principle-lattice.mdc", expected), (rules_dir / "lex-domus.mdc", lex_expected)):
+    for path, exp in pairs:
         if not path.exists():
             print(f"MISSING {path.relative_to(org_root)}", file=sys.stderr)
             ok = False
@@ -208,6 +224,13 @@ def check(org_root: Path) -> int:
             ok = False
         else:
             print(f"OK {path.relative_to(org_root)}")
+    if not has_lex:
+        lex_path = rules_dir / "lex-domus.mdc"
+        if lex_path.exists():
+            print(f"STALE {lex_path.relative_to(org_root)} (context/lex-domus.md is absent)", file=sys.stderr)
+            ok = False
+        else:
+            print("OK .cursor/rules/lex-domus.mdc (absent; no Law)")
     ig_ok, ig_msg = has_root_agents_ignore(org_root)
     if not ig_ok:
         print(ig_msg, file=sys.stderr)

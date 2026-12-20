@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
 """
-Materialize the principle lattice into `.grok/rules/` for Grok Build inject (opus),
-and (lattice only) into `.amore/rules/` for the house Hermes fork's project-rules tier.
+Materialize the principle lattice into `.grok/rules/` for Grok Build inject,
+and (lattice only) into `.amore/rules/` for the Hermes project-rules tier.
 
 Why: Grok Build loads project rules from `.grok/rules/*.md` at session start with
 no character cap (its SessionStart hook stdout is ignored — passive hooks). This
-lets headless Grok subagents dispatched with cwd inside opus carry the lattice,
+lets headless Grok subagents dispatched with cwd inside the house carry the lattice,
 the same way Claude Code gets it via the CLAUDE.md @-import (which Grok does not
 honor) and OMP gets it via the session-orient extension.
 
-Adapted from the aether tree's scripts/hooks/sync-grok-orientation-rules.py.
-Emits BOTH the lattice and praxis (operator-ratified 2026-07-09: Grok Build is
-an in-scope praxis consumer — see the harness-scope note in context/praxis.md;
-§1 OMP tool-grammar entries travel as informative evidence, §2 in full force).
+Emits BOTH the lattice and praxis (Grok Build is an in-scope praxis consumer — see
+the harness-scope note in context/praxis.md; §1 OMP tool-grammar entries travel as
+informative evidence, §2 in full force). When `context/lex-domus.md` is present,
+also emits `.grok/rules/lex-domus.md` and `.amore/rules/lex-domus.md`; when absent
+(`--no-law`), omits and removes any stale derived copies.
 
 Canonical sources stay under context/; the rules files are derived state —
 regenerate after edits, verify with --check (exit 1 on drift).
 
 Usage:
-  python scripts/sync-grok-orientation-rules.py
-  python scripts/sync-grok-orientation-rules.py --check
+  python3 scripts/sync-grok-orientation-rules.py
+  python3 scripts/sync-grok-orientation-rules.py --check
 """
 
 from __future__ import annotations
@@ -191,20 +192,31 @@ def sync(org_root: Path) -> dict:
     praxis_path = rules_dir / "praxis.md"
     amore_path = org_root / ".amore" / "rules" / "principle-lattice.md"
     amore_text = build_amore_lattice_rules(org_root)
-    lex_text, lex_meta = build_lex_rules(org_root)
     lex_paths = [rules_dir / "lex-domus.md", org_root / ".amore" / "rules" / "lex-domus.md"]
+    has_lex = (org_root / "context" / "lex-domus.md").exists()
+    lex_result: dict | None = None
+    if has_lex:
+        lex_text, lex_meta = build_lex_rules(org_root)
+        lex_changed = any([write_if_changed(p, lex_text) for p in lex_paths])
+        lex_result = {**lex_meta, "path": ".grok/rules/lex-domus.md + .amore/rules/lex-domus.md", "changed": lex_changed}
+    else:
+        removed = False
+        for p in lex_paths:
+            if p.exists():
+                p.unlink()
+                removed = True
+        lex_result = {"path": ".grok/rules/lex-domus.md + .amore/rules/lex-domus.md", "absent": True, "removed": removed}
     changed = {
         "lattice": write_if_changed(lattice_path, lattice_text),
         "praxis": write_if_changed(praxis_path, praxis_text),
         "amore": write_if_changed(amore_path, amore_text),
-        "lex": any([write_if_changed(p, lex_text) for p in lex_paths]),
     }
     return {
         "rules_dir": str(rules_dir),
         "lattice": {**lattice_meta, "path": str(lattice_path.relative_to(org_root)), "changed": changed["lattice"]},
         "praxis": {**praxis_meta, "path": str(praxis_path.relative_to(org_root)), "changed": changed["praxis"]},
         "amore": {**lattice_meta, "path": str(amore_path.relative_to(org_root)), "changed": changed["amore"]},
-        "lex": {**lex_meta, "path": ".grok/rules/lex-domus.md + .amore/rules/lex-domus.md", "changed": changed["lex"]},
+        "lex": lex_result,
     }
 
 
@@ -215,18 +227,25 @@ def check(org_root: Path) -> int:
     praxis_text, _ = build_praxis_rules(org_root)
     ok = True
     amore_text = build_amore_lattice_rules(org_root)
-    try:
-        lex_text, _ = build_lex_rules(org_root)
-    except RuntimeError as err:
-        print(str(err), file=sys.stderr)
-        return 1
-    for path, expected in (
+    has_lex = (org_root / "context" / "lex-domus.md").exists()
+    pairs: list[tuple[Path, str]] = [
         (rules_dir / "principle-lattice.md", lattice_text),
         (rules_dir / "praxis.md", praxis_text),
         (org_root / ".amore" / "rules" / "principle-lattice.md", amore_text),
-        (rules_dir / "lex-domus.md", lex_text),
-        (org_root / ".amore" / "rules" / "lex-domus.md", lex_text),
-    ):
+    ]
+    lex_paths = (
+        rules_dir / "lex-domus.md",
+        org_root / ".amore" / "rules" / "lex-domus.md",
+    )
+    if has_lex:
+        try:
+            lex_text, _ = build_lex_rules(org_root)
+        except RuntimeError as err:
+            print(str(err), file=sys.stderr)
+            return 1
+        for lp in lex_paths:
+            pairs.append((lp, lex_text))
+    for path, expected in pairs:
         if not path.exists():
             print(f"MISSING {path.relative_to(org_root)}", file=sys.stderr)
             ok = False
@@ -237,6 +256,13 @@ def check(org_root: Path) -> int:
             ok = False
         else:
             print(f"OK {path.relative_to(org_root)}")
+    if not has_lex:
+        for lp in lex_paths:
+            if lp.exists():
+                print(f"STALE {lp.relative_to(org_root)} (context/lex-domus.md is absent)", file=sys.stderr)
+                ok = False
+            else:
+                print(f"OK {lp.relative_to(org_root)} (absent; no Law)")
     return 0 if ok else 1
 
 
@@ -257,7 +283,10 @@ def main() -> None:
         flag = "updated" if m["changed"] else "unchanged"
         print(f"{m['path']}: {flag} ({m['body_bytes']} body bytes, hash={m['hash']})")
     lx = result["lex"]
-    print(f"{lx['path']}: {'updated' if lx['changed'] else 'unchanged'} ({lx['words']} words of {LEX_WORD_CAP}, hash={lx['hash']})")
+    if lx.get("absent"):
+        print(f"{lx['path']}: {'removed' if lx.get('removed') else 'skipped'} (no context/lex-domus.md)")
+    else:
+        print(f"{lx['path']}: {'updated' if lx['changed'] else 'unchanged'} ({lx['words']} words of {LEX_WORD_CAP}, hash={lx['hash']})")
     print(f"lattice ### headers: {result['lattice']['glyphs']}")
 
 
